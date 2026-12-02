@@ -1,0 +1,158 @@
+{
+    "User": {
+        "libro-diario-y-mayor.md": {
+            "title": "Cómo hacer un libro diario contable",
+            "title_short": "Libro diario / mayor contable",
+            "ordernum": 10,
+            "keywords": "libro diario,mayor,cuenta,subcuenta,asientos,informes contables,agrupación",
+            "controllers": "ListReportAccounting,EditReportLedger,EditCuenta,EditSubcuenta",
+            "visibility": true,
+            "idpublication": 1397
+        },
+        "balance-de-sumas-y-saldos.md": {
+            "title": "Cómo hacer un balance de sumas y saldos",
+            "title_short": "Balance de sumas y saldos",
+            "ordernum": 11,
+            "keywords": "sumas y saldos,balance de comprobación,nivel,apertura,regularización,cierre,informes contables",
+            "controllers": "ListReportAccounting,EditReportAmount",
+            "visibility": true,
+            "idpublication": 952
+        },
+        "balance-de-situacion.md": {
+            "title": "Cómo hacer un balance de situación",
+            "title_short": "Balance de situación",
+            "ordernum": 12,
+            "keywords": "balance de situación,activo,pasivo,subtipo,pymes,abreviado,comparativo,informes contables",
+            "controllers": "ListReportAccounting,EditReportBalance",
+            "visibility": true,
+            "idpublication": 951
+        },
+        "balance-de-perdidas-y-ganancias.md": {
+            "title": "Cómo hacer un balance de pérdidas y ganancias",
+            "title_short": "Balance de pérdidas y ganancias",
+            "ordernum": 13,
+            "keywords": "pérdidas y ganancias,resultado,estado de resultados,comparativo,informes contables",
+            "controllers": "ListReportAccounting,EditReportBalance",
+            "visibility": true,
+            "idpublication": 953
+        },
+        "balance-de-ingresos-y-gastos.md": {
+            "title": "Cómo hacer un balance de ingresos y gastos",
+            "title_short": "Balance de ingresos y gastos",
+            "ordernum": 14,
+            "keywords": "ingresos y gastos,patrimonio neto,balance,comparativo,informes contables",
+            "controllers": "ListReportAccounting,EditReportBalance",
+            "visibility": true,
+            "idpublication": 1296
+        },
+        "codigos-de-balances.md": {
+            "title": "Los códigos de balances",
+            "title_short": "Los códigos de balances",
+            "ordernum": 15,
+            "keywords": "códigos de balance,cuentas,restricción,naturaleza,subtipo,apartados",
+            "controllers": "ListReportAccounting,EditBalanceCode,EditReportBalance,EditCuenta",
+            "visibility": true,
+            "idpublication": 2510
+        },
+        "informe-de-impuestos.md": {
+            "title": "Cómo sacar un desglose de impuestos de facturas",
+            "title_short": "Informe de impuestos",
+            "ordernum": 20,
+            "keywords": "informe de impuestos,desglose de impuestos,IVA,recargo de equivalencia,IRPF,facturas del trimestre,PDF,Excel,CSV,gestor",
+            "controllers": "ReportTaxes",
+            "visibility": true,
+            "idpublication": 1659
+        },
+        "libros-de-autonomos.md": {
+            "title": "Cómo imprimir los libros de autónomos",
+            "title_short": "Libros de autónomos",
+            "ordernum": 21,
+            "keywords": "libros de autónomos,libro de ingresos,libro de gastos,CSV,facturas emitidas,gastos deducibles",
+            "controllers": "ReportBooks",
+            "visibility": true,
+            "idpublication": 2663
+        },
+        "informe-de-resultados.md": {
+            "title": "Cómo obtener un informe de resultados",
+            "title_short": "Informe de resultados",
+            "ordernum": 30,
+            "keywords": "informe de resultados,resultado anual,ventas,compras,gastos,beneficio,familias,gráficos de tarta",
+            "controllers": "ReportResult",
+            "visibility": true,
+            "idpublication": 2659
+        },
+        "informe-de-tesoreria.md": {
+            "title": "Cómo consultar el informe de tesorería",
+            "title_short": "Informe de tesorería",
+            "ordernum": 31,
+            "keywords": "informe de tesorería,cajas,bancos,cobros pendientes,gastos pendientes,impuestos,sociedades,reservas",
+            "controllers": "ReportTreasury",
+            "visibility": true,
+            "idpublication": 2660
+        },
+        "informe-de-clientes.md": {
+            "title": "Cómo consultar el informe de clientes",
+            "title_short": "Informe de clientes",
+            "ordernum": 40,
+            "keywords": "clientes,informe,deudores,activos,nuevos,provincia,grupo",
+            "controllers": "ReportCustomers",
+            "visibility": true,
+            "idpublication": 2661
+        },
+        "informe-de-contactos.md": {
+            "title": "Cómo consultar el informe de contactos",
+            "title_short": "Informe de contactos",
+            "ordernum": 50,
+            "keywords": "contactos,informe,crm,fuentes,intereses,país,provincia",
+            "controllers": "ReportContacts",
+            "visibility": true,
+            "idpublication": 2722
+        },
+        "informe-de-productos.md": {
+            "title": "Cómo consultar el informe de productos",
+            "title_short": "Informe de productos",
+            "ordernum": 60,
+            "keywords": "productos,informe,ventas,compras,beneficio,cantidad vendida,stock",
+            "controllers": "ReportProducto",
+            "visibility": true,
+            "idpublication": 2658
+        },
+        "desglose-de-compras-y-ventas.md": {
+            "title": "Cómo obtener el desglose de compras y ventas",
+            "title_short": "Desglose de compras y ventas",
+            "ordernum": 30,
+            "keywords": "desglose,ventas,compras,unidades,neto,mensual,cliente,proveedor,excel,pdf",
+            "controllers": "ReportBreakdown",
+            "visibility": true,
+            "idpublication": 2662
+        },
+        "informe-de-transportes.md": {
+            "title": "Cómo generar el listado de carga para el transportista",
+            "title_short": "Informe de transporte",
+            "ordernum": 70,
+            "keywords": "transporte,transportista,carga,albaranes,facturas,listado,pdf",
+            "controllers": "ReportTransport",
+            "visibility": true,
+            "idpublication": 2721
+        },
+        "informes-graficos.md": {
+            "title": "Cómo hacer un informe gráfico",
+            "title_short": "Informes gráficos",
+            "ordernum": 40,
+            "keywords": "informes gráficos,gráficos,barras,tarta,líneas,mapa,filtros,comparar informes,copiar informe,ejes X e Y",
+            "controllers": "ListReport,EditReport",
+            "visibility": true,
+            "idpublication": 2000
+        },
+        "pizarras.md": {
+            "title": "Cómo agrupar gráficos en una pizarra",
+            "title_short": "Agrupar gráficos en pizarras",
+            "ordernum": 41,
+            "keywords": "pizarras,tablero,gráficos,asistente de pizarras,pizarra por usuario,portada",
+            "controllers": "ListReport,EditReportBoard",
+            "visibility": true,
+            "idpublication": 2001
+        }
+    },
+    "Dev": {}
+}
