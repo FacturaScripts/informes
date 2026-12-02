@@ -65,7 +65,7 @@ class BalanceCode extends ModelClass
     /** @var string código del nivel 4 */
     public $level4;
 
-    /** @var string naturaleza del balance: A (activo) o P (pasivo) */
+    /** @var string naturaleza del balance: A (activo), P (pasivo), PG (pérdidas y ganancias) o IG (ingresos y gastos) */
     public $nature;
 
     /** @var string subtipo de balance: normal, abbreviated o pymes */

@@ -31,10 +31,17 @@ use FacturaScripts\Dinamic\Model\BalanceCode;
 use FacturaScripts\Dinamic\Model\Ejercicio;
 use ParseCsv\Csv;
 
+/**
+ * Arranque del plugin: carga las extensiones y, al actualizar, migra los datos antiguos y crea el rol.
+ */
 final class Init extends InitClass
 {
+    /** @var string nombre del rol (y de su descripción) que da acceso a los informes */
     const ROLE_NAME = 'Informes';
 
+    /**
+     * Carga las extensiones sobre los controladores y el modelo del core.
+     */
     public function init(): void
     {
         $this->loadExtension(new Extension\Controller\EditAgente());
@@ -46,10 +53,17 @@ final class Init extends InitClass
         $this->loadExtension(new Extension\Model\Ejercicio());
     }
 
+    /**
+     * No hace nada: al desinstalar no se borran tablas ni el rol.
+     */
     public function uninstall(): void
     {
     }
 
+    /**
+     * Aplica los cambios de tablas, migra balances e informes antiguos, ejecuta la migración de
+     * restricciones y crea el rol. Se ejecuta en cada actualización, por lo que debe ser idempotente.
+     */
     public function update(): void
     {
         // inicializamos el modelo para que aplique los cambios en la tabla
@@ -66,6 +80,11 @@ final class Init extends InitClass
         $this->createRoleForPlugin();
     }
 
+    /**
+     * Importa desde Data/Other/balance_pymes.csv los códigos de balance pymes y sus cuentas.
+     *
+     * @return bool false si el CSV está vacío o falla algún guardado.
+     */
     private function copyBalancePymes(): bool
     {
         // abrimos el csv balance_pymes.csv
@@ -107,6 +126,10 @@ final class Init extends InitClass
         return true;
     }
 
+    /**
+     * Crea el rol Informes y le da permiso total sobre los controladores del plugin que falten,
+     * dentro de una transacción que se deshace si algún guardado falla.
+     */
     private function createRoleForPlugin(): void
     {
         // force table checks for Role and RoleAccess
@@ -162,6 +185,15 @@ final class Init extends InitClass
         $dataBase->commit();
     }
 
+    /**
+     * Copia las cuentas de un balance de una tabla antigua al nuevo código de balance.
+     *
+     * @param BalanceCode $balanceCode código de balance ya guardado que recibe las cuentas.
+     * @param DataBase $db conexión a la base de datos.
+     * @param string $tableName tabla antigua de origen (balancescuentas o balancescuentasabreviadas).
+     *
+     * @return bool false si falla el guardado de alguna cuenta; true si no hay tabla o todo va bien.
+     */
     private function migrateOldBalanceAccounts(BalanceCode $balanceCode, DataBase $db, string $tableName): bool
     {
         if (false === $db->tableExists($tableName)) {
@@ -181,6 +213,10 @@ final class Init extends InitClass
         return true;
     }
 
+    /**
+     * Migra las tablas antiguas balances* a balance_codes y balance_accounts (subtipos normal y
+     * abreviado, más pymes) y las elimina. No hace nada si no existe la tabla balances.
+     */
     private function migrateOldBalances(): void
     {
         $db = new DataBase();
@@ -255,6 +291,10 @@ final class Init extends InitClass
         $db->exec('DROP TABLE balances;');
     }
 
+    /**
+     * Renombra las tablas antiguas reportsamounts, reportsbalance y reportsledger a su nombre
+     * actual con guion bajo, salvo que la nueva ya exista.
+     */
     private function migrateOldReports(): void
     {
         $db = new DataBase();

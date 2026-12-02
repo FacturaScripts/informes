@@ -25,13 +25,14 @@ use FacturaScripts\Dinamic\Model\Report as DinReport;
 use FacturaScripts\Plugins\Informes\Model\Report;
 
 /**
- * Description of AreaChart
+ * Clase base de los gráficos de un informe: genera el SQL (MySQL o PostgreSQL) a partir de
+ * un Report y obtiene las series de datos, incluida la comparativa con otro informe.
  *
  * @author Carlos García Gómez <carlos@facturascripts.com>
  */
 abstract class Chart
 {
-    /** @var Report */
+    /** @var Report informe que se representa */
     protected $report;
 
     abstract public function render(array $dataChart = []): string;
