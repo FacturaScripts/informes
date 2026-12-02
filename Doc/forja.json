@@ -7,7 +7,25 @@
             "keywords": "libro diario,mayor,cuenta,subcuenta,asientos,informes contables,agrupación",
             "controllers": "ListReportAccounting,EditReportLedger,EditCuenta,EditSubcuenta",
             "visibility": true,
-            "idpublication": 1397
+            "idpublication": 1397,
+            "assets": {
+                "Assets/libro-diario-y-mayor/01-menu.png": {
+                    "url": "/MyFiles/2026/12/9149_forja_zrlkhz6omo_01_menu.png?myft=a5dc5d4f8d87b3dcf6801f17698973731c38ec0f54f43230c2996fc8ac01b496",
+                    "sha256": "8864fd9191fccceb81f7dad99ee5e75a362dc0560bde0da2a9235de07d25128d"
+                },
+                "Assets/libro-diario-y-mayor/02-listado.png": {
+                    "url": "/MyFiles/2026/12/9150_forja_vmddmoyicn_02_listado.png?myft=b2b8d37aba7aceb4ee0681b479c6220d1cbcfb399edd24299e624d59c65ba062",
+                    "sha256": "19a6e999c78d9c1a718db8bd5e3da59f800f8d16af4c6efc4a1b03f6af6cf883"
+                },
+                "Assets/libro-diario-y-mayor/03-ficha.png": {
+                    "url": "/MyFiles/2026/12/9151_forja_kl5tbml1r3_03_ficha.png?myft=b0a3a1e9af7c5c53cc37b259da2769bb6517bea1480e8e0cdbf6c6cd735b670a",
+                    "sha256": "78ec97a8f11afd5e83082440abbee842274693493bf4a0b53ace9d41d1a896fc"
+                },
+                "Assets/libro-diario-y-mayor/04-mayor-cuenta.png": {
+                    "url": "/MyFiles/2026/12/9152_forja_ddqbliri5y_04_mayor_cuenta.png?myft=20c6b9c7ce4e145aeddc5fae74f129adfefe45da419a1f1465d5bb399b8d6e75",
+                    "sha256": "e6feaf954a794a87343f08fa44cde3a665bdff3549d4e1c6f98050bdf1f5f4d6"
+                }
+            }
         },
         "balance-de-sumas-y-saldos.md": {
             "title": "Cómo hacer un balance de sumas y saldos",
@@ -16,7 +34,17 @@
             "keywords": "sumas y saldos,balance de comprobación,nivel,apertura,regularización,cierre,informes contables",
             "controllers": "ListReportAccounting,EditReportAmount",
             "visibility": true,
-            "idpublication": 952
+            "idpublication": 952,
+            "assets": {
+                "Assets/balance-de-sumas-y-saldos/01-listado.png": {
+                    "url": "/MyFiles/2026/12/9153_forja_vjdcuen9tf_01_listado.png?myft=a37a81b52e00d04aa023cfd3f2b8cd6ec923a87ebd9dd80ff93c628488299bd2",
+                    "sha256": "817721a39e5ae6cebb92fb96d4ff4bb842f545557895a076e09d508a95a9e448"
+                },
+                "Assets/balance-de-sumas-y-saldos/02-ficha.png": {
+                    "url": "/MyFiles/2026/12/9154_forja_ghanprvoml_02_ficha.png?myft=a0951d3c3a334029fce59df8b69dda8787689a452b35d84ba6a6b8d950d627cf",
+                    "sha256": "633a8b17931dc724709a32b7b3aea647399d74af4d256e850f38f85229d72e3b"
+                }
+            }
         },
         "balance-de-situacion.md": {
             "title": "Cómo hacer un balance de situación",
@@ -25,7 +53,21 @@
             "keywords": "balance de situación,activo,pasivo,subtipo,pymes,abreviado,comparativo,informes contables",
             "controllers": "ListReportAccounting,EditReportBalance",
             "visibility": true,
-            "idpublication": 951
+            "idpublication": 951,
+            "assets": {
+                "Assets/balance-de-situacion/01-listado.png": {
+                    "url": "/MyFiles/2026/12/9155_forja_w3p3wwiyvg_01_listado.png?myft=6cade5718fd70bdd8196b19f599a732505a577e10c08a56dffc781a7b4135c7e",
+                    "sha256": "d1657d5c4b395f69ab5e00f6c3c39146a2f75c5f4a49da3ab34ca8c97d7d6521"
+                },
+                "Assets/balance-de-situacion/02-ficha.png": {
+                    "url": "/MyFiles/2026/12/9156_forja_uzwkwu3rnm_02_ficha.png?myft=10c255e7f73a41d8d33688775a79b48b66785f3bbea3197e05a3340c3a086a11",
+                    "sha256": "93da6db1ed6a6d24e568105b5482104c14aa17b1320038f03e901b17aa42de7f"
+                },
+                "Assets/balance-de-situacion/03-codigos.png": {
+                    "url": "/MyFiles/2026/12/9157_forja_i4g3wjx9we_03_codigos.png?myft=945dc536b2e1915bbf2fa86bba170f3dbab6615f5dc359347b35abd8690d351b",
+                    "sha256": "f57d32d885fa2897104c75755da19d8c6f9c88378ed03d522ef6619157034459"
+                }
+            }
         },
         "balance-de-perdidas-y-ganancias.md": {
             "title": "Cómo hacer un balance de pérdidas y ganancias",
@@ -34,7 +76,13 @@
             "keywords": "pérdidas y ganancias,resultado,estado de resultados,comparativo,informes contables",
             "controllers": "ListReportAccounting,EditReportBalance",
             "visibility": true,
-            "idpublication": 953
+            "idpublication": 953,
+            "assets": {
+                "Assets/balance-de-perdidas-y-ganancias/01-ficha.png": {
+                    "url": "/MyFiles/2026/12/9158_forja_8qubjhxgtc_01_ficha.png?myft=c83ea2e96d94c2193175c053b889406eaf815360cb160e59eca2f3efe19f39a0",
+                    "sha256": "fe1c72ea973ab08cd4db298a351069e5aab8714edc7bac50b4fa0ee0d6e9d612"
+                }
+            }
         },
         "balance-de-ingresos-y-gastos.md": {
             "title": "Cómo hacer un balance de ingresos y gastos",
@@ -43,7 +91,13 @@
             "keywords": "ingresos y gastos,patrimonio neto,balance,comparativo,informes contables",
             "controllers": "ListReportAccounting,EditReportBalance",
             "visibility": true,
-            "idpublication": 1296
+            "idpublication": 1296,
+            "assets": {
+                "Assets/balance-de-ingresos-y-gastos/01-ficha.png": {
+                    "url": "/MyFiles/2026/12/9159_forja_u4qttrk4rc_01_ficha.png?myft=45cdd0691a50f2762b269e6f786bce299b00071a30bdbe681894224b01f1dcd9",
+                    "sha256": "6006f05c5f17bbbce12781094e29d728db0a2e8018b41c0e19f7774230bf32c7"
+                }
+            }
         },
         "codigos-de-balances.md": {
             "title": "Los códigos de balances",
@@ -52,7 +106,21 @@
             "keywords": "códigos de balance,cuentas,restricción,naturaleza,subtipo,apartados",
             "controllers": "ListReportAccounting,EditBalanceCode,EditReportBalance,EditCuenta",
             "visibility": true,
-            "idpublication": 2510
+            "idpublication": 2510,
+            "assets": {
+                "Assets/codigos-de-balances/01-listado.png": {
+                    "url": "/MyFiles/2026/12/9160_forja_yqe3xuk1xk_01_listado.png?myft=c231a96166543d0ca31e09141591b1609cf6a94c58069d9aa6dada16add32fb0",
+                    "sha256": "6719a129cd219ef3b77709142d1a005b7e8cda8e9677b85dd5ec2b87588146ba"
+                },
+                "Assets/codigos-de-balances/02-edicion.png": {
+                    "url": "/MyFiles/2026/12/9161_forja_vicjfn64kh_02_edicion.png?myft=4993ab03d4c449bd67fcfc3f5e920152694f4560e6f3e9e5a8110c2d83554ba3",
+                    "sha256": "9e4b6dcd88e5aed0f2ea2ed9c4c08f0ff19a05a9ccb4abff64da8710267239a2"
+                },
+                "Assets/codigos-de-balances/03-cuenta.png": {
+                    "url": "/MyFiles/2026/12/9162_forja_1ndysxlroc_03_cuenta.png?myft=20987caa7788cc5f11fd297ce1e633b504afd88b8b360ae68f8f1004f11998ec",
+                    "sha256": "d38a6cf333339a4b455912b48d1ff049a4933035177d1606679621e93e2b1108"
+                }
+            }
         },
         "informe-de-impuestos.md": {
             "title": "Cómo sacar un desglose de impuestos de facturas",
@@ -61,7 +129,21 @@
             "keywords": "informe de impuestos,desglose de impuestos,IVA,recargo de equivalencia,IRPF,facturas del trimestre,PDF,Excel,CSV,gestor",
             "controllers": "ReportTaxes",
             "visibility": true,
-            "idpublication": 1659
+            "idpublication": 1659,
+            "assets": {
+                "Assets/informe-de-impuestos/01-menu-impuestos.png": {
+                    "url": "/MyFiles/2026/12/9163_forja_7zkdds4quw_01_menu_impuestos.png?myft=451b32f1de847f7aab719eda64e46ffc68c5cfa3379671c341d81485500b33e0",
+                    "sha256": "3ceb72ce6c9acc3a3a89f6457b6e11128f2bd43a13a0dc1c1d0919967f1708db"
+                },
+                "Assets/informe-de-impuestos/02-filtros.png": {
+                    "url": "/MyFiles/2026/12/9164_forja_o5fltyudlm_02_filtros.png?myft=a179bb38693285db59cf65094b25db3c4fa61decac93006e0759c817b2d9380f",
+                    "sha256": "232a1945d4c026e696f971890382cbc16db3aa4f9222e58697628940b908bb37"
+                },
+                "Assets/informe-de-impuestos/03-columnas.png": {
+                    "url": "/MyFiles/2026/12/9165_forja_vfo7avyzvu_03_columnas.png?myft=bd4c0add17b92922a8dff05dbb5091c6aef3876abe1db9d4e5c0ecf853a1e456",
+                    "sha256": "17faef8e3223f9288e1e0267e592c792dd4d2f7d8070931e02d4a94d5390148f"
+                }
+            }
         },
         "libros-de-autonomos.md": {
             "title": "Cómo imprimir los libros de autónomos",
@@ -70,7 +152,17 @@
             "keywords": "libros de autónomos,libro de ingresos,libro de gastos,CSV,facturas emitidas,gastos deducibles",
             "controllers": "ReportBooks",
             "visibility": true,
-            "idpublication": 2663
+            "idpublication": 2663,
+            "assets": {
+                "Assets/libros-de-autonomos/01-menu-libros.png": {
+                    "url": "/MyFiles/2026/12/9166_forja_0xtlabz4zn_01_menu_libros.png?myft=5af5bda976c0cb26d2bef1431f08d35f0bc606b928ab61fcad8bcccead3152c7",
+                    "sha256": "0f1617fa778297c86978a39be24d9b3b24b1ff336e06f19a0badcdadaa3acbd1"
+                },
+                "Assets/libros-de-autonomos/02-formulario.png": {
+                    "url": "/MyFiles/2026/12/9167_forja_8gosgpdwaz_02_formulario.png?myft=8e225025e56e326ccd0443e6c55d780f9b7984446257f3aa86709ee13c194b11",
+                    "sha256": "197d3709c11eade7390ee55e623a60d13a808796becb94e83934ce9e5d1bf2a5"
+                }
+            }
         },
         "informe-de-resultados.md": {
             "title": "Cómo obtener un informe de resultados",
@@ -79,7 +171,25 @@
             "keywords": "informe de resultados,resultado anual,ventas,compras,gastos,beneficio,familias,gráficos de tarta",
             "controllers": "ReportResult",
             "visibility": true,
-            "idpublication": 2659
+            "idpublication": 2659,
+            "assets": {
+                "Assets/informe-de-resultados/01-menu-resultados.png": {
+                    "url": "/MyFiles/2026/12/9168_forja_6scvb83ox9_01_menu_resultados.png?myft=d7fee2d4a0f69a32531e44ab2c73f54ef719bfa1dd0c3a27ca5f43a778987d1b",
+                    "sha256": "25f8e6d24733c1d88bd5655e2048b83d65989efec56f1862a1ea5391ce11f477"
+                },
+                "Assets/informe-de-resultados/02-resumen.png": {
+                    "url": "/MyFiles/2026/12/9169_forja_jrfxgh42qf_02_resumen.png?myft=72564fa8f86462537dfc99fa88c2e6f2f544194e4518a36f354c874e20906d13",
+                    "sha256": "ad3a2107a26770d60c38ffb8b63197adb47172af8c0c24668958af1d97421551"
+                },
+                "Assets/informe-de-resultados/03-ventas.png": {
+                    "url": "/MyFiles/2026/12/9170_forja_u1o4vearap_03_ventas.png?myft=88ce2a20e862183ecb16c1932867ba51fddb92f51e9e8ced1b77904b09d86e50",
+                    "sha256": "acb2932a126c03ecda4079ee34454a1c439584d0c727b105a9738404056c7623"
+                },
+                "Assets/informe-de-resultados/04-tartas.png": {
+                    "url": "/MyFiles/2026/12/9171_forja_flxxhhfpab_04_tartas.png?myft=67867dd6ce11f86e1b189a6b13ab8bd4920d6b3829f6b71f9c161a689e639ab8",
+                    "sha256": "9db1e4a1c139bc178f2aa0e2c23250b198b83226b8050406a30df9a8f9d2cef4"
+                }
+            }
         },
         "informe-de-tesoreria.md": {
             "title": "Cómo consultar el informe de tesorería",
@@ -88,7 +198,17 @@
             "keywords": "informe de tesorería,cajas,bancos,cobros pendientes,gastos pendientes,impuestos,sociedades,reservas",
             "controllers": "ReportTreasury",
             "visibility": true,
-            "idpublication": 2660
+            "idpublication": 2660,
+            "assets": {
+                "Assets/informe-de-tesoreria/01-menu-tesoreria.png": {
+                    "url": "/MyFiles/2026/12/9172_forja_ezuvjrnkj4_01_menu_tesoreria.png?myft=c2e9acfae3804c5288244472a5607e2bca758071461a4ac0237dc673a9ecabe8",
+                    "sha256": "1b4a663ca274cccb4f47c29559fb0fbc8553ad23ca7eca98fbdd37771c59e386"
+                },
+                "Assets/informe-de-tesoreria/02-bloques.png": {
+                    "url": "/MyFiles/2026/12/9173_forja_4gqzsciprf_02_bloques.png?myft=5fc624fdac6868824afaff41ef7c546eb54fb570963da2b728203ef68ec0d05a",
+                    "sha256": "a1cabe7a43fd5cc3e541511819c5f93588f0526e3178e8d708f32d7a6aa77b7f"
+                }
+            }
         },
         "informe-de-clientes.md": {
             "title": "Cómo consultar el informe de clientes",
@@ -97,7 +217,25 @@
             "keywords": "clientes,informe,deudores,activos,nuevos,provincia,grupo",
             "controllers": "ReportCustomers",
             "visibility": true,
-            "idpublication": 2661
+            "idpublication": 2661,
+            "assets": {
+                "Assets/informe-de-clientes/01-menu-clientes.png": {
+                    "url": "/MyFiles/2026/12/9174_forja_exe4wd2pjl_01_menu_clientes.png?myft=42c8cdaf10543d77a6bc13953586b94e0db4747236522f9f1c4ae08dda0e3e7b",
+                    "sha256": "dcd74898520bf682951e4249c620c7c56b8bf60ae1cc5eb2213e349ca565934e"
+                },
+                "Assets/informe-de-clientes/02-informe-clientes.png": {
+                    "url": "/MyFiles/2026/12/9175_forja_0h0aygkqb1_02_informe_clientes.png?myft=6730501d2009770ec449de070c6e7e776ad63b68c1a50d1237140539d7b9b8e7",
+                    "sha256": "73b460426fedcb4b2fd313d1b86c60fc6cfcd55c287880bee8e23fc3623c281b"
+                },
+                "Assets/informe-de-clientes/03-distribucion-geografica.png": {
+                    "url": "/MyFiles/2026/12/9176_forja_0tprkxdw3a_03_distribucion_geografica.png?myft=4a9a9505d10ee6ac398c49f3155ed25a84ed7c8d5c72a88568239ab0ec9ee649",
+                    "sha256": "7d9802554c66b0217cf4171ee8ea97982c40e00ad1e15688789e201b14fc19fe"
+                },
+                "Assets/informe-de-clientes/04-deudores.png": {
+                    "url": "/MyFiles/2026/12/9177_forja_ztczeb0grk_04_deudores.png?myft=706ac7a748915e4c3e76f5292c29787adad8159e396f310b3c9c628dc1eca41c",
+                    "sha256": "f2b71f554ff6bb777975314ee0fbb38843ebdcfb47a6a6666745e34f1ee61e8f"
+                }
+            }
         },
         "informe-de-contactos.md": {
             "title": "Cómo consultar el informe de contactos",
@@ -106,7 +244,21 @@
             "keywords": "contactos,informe,crm,fuentes,intereses,país,provincia",
             "controllers": "ReportContacts",
             "visibility": true,
-            "idpublication": 2722
+            "idpublication": 2722,
+            "assets": {
+                "Assets/informe-de-contactos/01-menu-contactos.png": {
+                    "url": "/MyFiles/2026/12/9178_forja_5xsqzh7kna_01_menu_contactos.png?myft=e72b7f7baf6f29c33cac9e5fe218e9f0d8e52d4926b5f8e33886087a50832407",
+                    "sha256": "11d530193855c79b5fed1e846dc3e1d4f133d0817d15fdb82d4003e94cdd3681"
+                },
+                "Assets/informe-de-contactos/02-indicadores.png": {
+                    "url": "/MyFiles/2026/12/9179_forja_tgd4sqmxgn_02_indicadores.png?myft=d5211a43ce320228086e6f7fed6c58ace21c98bf2ea260a208760b5ae644b3f3",
+                    "sha256": "4264e03b6ca828d7d6833401623866a06765a69391020e869c4557e3a537edc4"
+                },
+                "Assets/informe-de-contactos/03-geografia.png": {
+                    "url": "/MyFiles/2026/12/9180_forja_vwwtymkd0n_03_geografia.png?myft=05ff3922478a65edcd8798d28ed74fea2c3d9556deff192f2b1950dc1aa43eab",
+                    "sha256": "86c07bacf653344089bbe3d3c2c79be2c79c2a45e2f90782da2fc8b1196abdc4"
+                }
+            }
         },
         "informe-de-productos.md": {
             "title": "Cómo consultar el informe de productos",
@@ -115,7 +267,21 @@
             "keywords": "productos,informe,ventas,compras,beneficio,cantidad vendida,stock",
             "controllers": "ReportProducto",
             "visibility": true,
-            "idpublication": 2658
+            "idpublication": 2658,
+            "assets": {
+                "Assets/informe-de-productos/01-menu-productos.png": {
+                    "url": "/MyFiles/2026/12/9181_forja_onav97uswy_01_menu_productos.png?myft=2720e0de08022eaadfe7f984a2a8529648401d61082805344c93783a8c47e37d",
+                    "sha256": "7cf442fde6e6f599d95770fcf64fed8323f31d794b3172fa789b69d3a44a1ee6"
+                },
+                "Assets/informe-de-productos/02-facturas-de-clientes.png": {
+                    "url": "/MyFiles/2026/12/9182_forja_xtznsph6ol_02_facturas_de_clientes.png?myft=d40aa77c035c504145b0e69093655c358d01352fab103f81d65dcd41ba04af68",
+                    "sha256": "220fe9fa2e7c1f25d1ceaac4ceac597dd70336f697d5b7aa05888d48f9a8af6b"
+                },
+                "Assets/informe-de-productos/03-filtros.png": {
+                    "url": "/MyFiles/2026/12/9183_forja_f4pzq2gbef_03_filtros.png?myft=95b1667207a638975b6864b9ea5df1b31f7c4ca98f5472af28f9249c1d0c0260",
+                    "sha256": "7110d3a5304c52593f7fe9598b3e23ba8c57923bf4af7f3431ece9c691d25ca4"
+                }
+            }
         },
         "desglose-de-compras-y-ventas.md": {
             "title": "Cómo obtener el desglose de compras y ventas",
@@ -124,7 +290,33 @@
             "keywords": "desglose,ventas,compras,unidades,neto,mensual,cliente,proveedor,excel,pdf",
             "controllers": "ReportBreakdown",
             "visibility": true,
-            "idpublication": 2662
+            "idpublication": 2662,
+            "assets": {
+                "Assets/desglose-de-compras-y-ventas/01-menu-desgloses.png": {
+                    "url": "/MyFiles/2026/12/9184_forja_wgkbzmtmyp_01_menu_desgloses.png?myft=4216c3b0f68a14071a6832252032e14f112f8480a263419d5c19d477fae6c0cf",
+                    "sha256": "4c7b8b40a6b47160b90c03b1d3ffc3f420e049496fd3e0f4349974a99e72c408"
+                },
+                "Assets/desglose-de-compras-y-ventas/02-formulario.png": {
+                    "url": "/MyFiles/2026/12/9185_forja_e4hvnhmulx_02_formulario.png?myft=a462ead3262a66fb072ed0d362b50b01d4f2ee4dbb362d07e70ebd045dcb938d",
+                    "sha256": "04d9fdb4a7ada930effd6ed7c78875aa93aaaa5eab1d84ff557fae89b95a8b16"
+                },
+                "Assets/desglose-de-compras-y-ventas/03-unidades.png": {
+                    "url": "/MyFiles/2026/12/9186_forja_jmsfy5u6xt_03_unidades.png?myft=0412262071c082d60f7832a057e9d8b23f9c5bdb8407a62c956108b2bfdbaad6",
+                    "sha256": "c6f7556f8bac34ae2b6f921994f3a309e52cf4e11bc7e7d6683343ee0bec35c5"
+                },
+                "Assets/desglose-de-compras-y-ventas/04-neto.png": {
+                    "url": "/MyFiles/2026/12/9187_forja_grfyltfh87_04_neto.png?myft=ea8efeeafc04580cad60ee4759b012fdb47ea9235bd0cd0a01f345528d9638ad",
+                    "sha256": "f2139079f6264df812db13900474eacd58f02873491946e7ca64f046a71f4395"
+                },
+                "Assets/desglose-de-compras-y-ventas/05-compras.png": {
+                    "url": "/MyFiles/2026/12/9188_forja_ym4jfgavwl_05_compras.png?myft=647b018730b2bea2e6f68db244ca116b5169dfc5f30b8ca42eb49dce372f4b55",
+                    "sha256": "eba6106c701b0d9ed7818e1893108cee1174840791bff00abdfdae3ea6407c58"
+                },
+                "Assets/desglose-de-compras-y-ventas/06-resultado-compras.png": {
+                    "url": "/MyFiles/2026/12/9189_forja_xendhbvphj_06_resultado_compras.png?myft=526ed6aa166c3542e74d23e51715b871992b9174f02bded12c050af4a5b5a1c5",
+                    "sha256": "3737f1c3508fa449b350b8bd57509f41541b63868544cef741219cff8f727903"
+                }
+            }
         },
         "informe-de-transportes.md": {
             "title": "Cómo generar el listado de carga para el transportista",
@@ -133,7 +325,17 @@
             "keywords": "transporte,transportista,carga,albaranes,facturas,listado,pdf",
             "controllers": "ReportTransport",
             "visibility": true,
-            "idpublication": 2721
+            "idpublication": 2721,
+            "assets": {
+                "Assets/informe-de-transportes/01-menu-transporte.png": {
+                    "url": "/MyFiles/2026/12/9190_forja_1kmltacal0_01_menu_transporte.png?myft=c167568145380325e7860711ec50dd3a62983b345cd857e51643cac8728765c4",
+                    "sha256": "8d25e9df12c2b26209d16e401be3ca74c82abcf206956796b1049f6e15b53344"
+                },
+                "Assets/informe-de-transportes/02-formulario.png": {
+                    "url": "/MyFiles/2026/12/9191_forja_ivxhxvxz6g_02_formulario.png?myft=d5fe8fa623f2d29fe5039ee7273388504719554e1ef3a1ff761ea297f9ee1548",
+                    "sha256": "6d9586600b72080a100646bb1887e06cd61a1127fe28973ec26a46cdd43ed321"
+                }
+            }
         },
         "informes-graficos.md": {
             "title": "Cómo hacer un informe gráfico",
@@ -142,7 +344,37 @@
             "keywords": "informes gráficos,gráficos,barras,tarta,líneas,mapa,filtros,comparar informes,copiar informe,ejes X e Y",
             "controllers": "ListReport,EditReport",
             "visibility": true,
-            "idpublication": 2000
+            "idpublication": 2000,
+            "assets": {
+                "Assets/informes-graficos/01-menu-graficos.png": {
+                    "url": "/MyFiles/2026/12/9135_forja_mzx1ni1dcm_01_menu_graficos.png?myft=528c6ea7f9f0a5ef98170d3b0ac8798b3d710d1463d34b01c88aca2c2ca8fe7e",
+                    "sha256": "d7ca5b8f0dbcf8fbf1c535d9d187d214aba0648a17daedbaa141340d26336982"
+                },
+                "Assets/informes-graficos/02-listado-graficos.png": {
+                    "url": "/MyFiles/2026/12/9136_forja_ilpyp66pkn_02_listado_graficos.png?myft=ab7312977ee96cfb33d060c886c75e8202e5069b125098241b2405cc93cbce20",
+                    "sha256": "f83950e258a369d60993f2a5b27676ff89bedca1d4686250f3201d6234e876d4"
+                },
+                "Assets/informes-graficos/03-nuevo-informe.png": {
+                    "url": "/MyFiles/2026/12/9137_forja_4bigmtfskf_03_nuevo_informe.png?myft=2faf421e278ac7fdf3417b3048c33b79676baac95716d0faef028e58f8e3043b",
+                    "sha256": "fcb8d8df5a40c5d59de51c8e9cccb08d68f8251463f1ebaf90cf4d5ff42574bf"
+                },
+                "Assets/informes-graficos/04-configuracion-informe.png": {
+                    "url": "/MyFiles/2026/12/9138_forja_byrfbtvplh_04_configuracion_informe.png?myft=28561939b8da02884ca0bc91bdeb05f4446e894fa8c75a294778c9e9ee74276b",
+                    "sha256": "5f65b6106ff7abc26b82b5dd3d6e41ec337df7cfa8184c030a27f6a548829075"
+                },
+                "Assets/informes-graficos/05-filtros.png": {
+                    "url": "/MyFiles/2026/12/9139_forja_gatss1s3p0_05_filtros.png?myft=94e67a9b85882d60c267bbc446e03a696680f6d49b317f1811ed57bd0affee4b",
+                    "sha256": "49240544861c1ed99c3ab347f036ddab229d7f7c5974774b4c063fa63b78b74f"
+                },
+                "Assets/informes-graficos/06-boton-copiar.png": {
+                    "url": "/MyFiles/2026/12/9140_forja_kfavdfgy2h_06_boton_copiar.png?myft=18ebc3564b0f9159800863945b4b2f787ac2a248f520eb2cde10bc843d84a2fb",
+                    "sha256": "f3a021d23255f9916d77011ed1b56d34264540ba5af20fd5961f90974a33e497"
+                },
+                "Assets/informes-graficos/07-informe-comparado.png": {
+                    "url": "/MyFiles/2026/12/9141_forja_1p2iflbnhj_07_informe_comparado.png?myft=d43f96dd82672fd31f048dd81ba0a5d8b76e2d4fe34921afa5db4f8cf40b6542",
+                    "sha256": "9cf8d9ab68804d81db59fafe3a212ecd0236db489bea05ec17f7ff2375d68a1b"
+                }
+            }
         },
         "pizarras.md": {
             "title": "Cómo agrupar gráficos en una pizarra",
@@ -151,7 +383,37 @@
             "keywords": "pizarras,tablero,gráficos,asistente de pizarras,pizarra por usuario,portada",
             "controllers": "ListReport,EditReportBoard",
             "visibility": true,
-            "idpublication": 2001
+            "idpublication": 2001,
+            "assets": {
+                "Assets/pizarras/01-listado-pizarras.png": {
+                    "url": "/MyFiles/2026/12/9142_forja_pwlguyls6p_01_listado_pizarras.png?myft=7edcf993bee7b83b1a48e545302ceb454e1edf14eef28acecfa7db7c35916a7b",
+                    "sha256": "0c0b35c2f9613ca0c56ae95256cde0a8ec46699f1dbbe1c4ce48c7c18e34a3ec"
+                },
+                "Assets/pizarras/04-nueva-pizarra.png": {
+                    "url": "/MyFiles/2026/12/9143_forja_l1hbtbxwy4_04_nueva_pizarra.png?myft=2deb417273a994ec5d4a7cc259225db01c46294b632acc795f3f9b7b6ff298ee",
+                    "sha256": "da7e474c3edcd973124e7594bb3feaa8cde9c24c501fb04f53ec6150c5546cd2"
+                },
+                "Assets/pizarras/05-graficos-de-la-pizarra.png": {
+                    "url": "/MyFiles/2026/12/9144_forja_a8ol6t9qkb_05_graficos_de_la_pizarra.png?myft=beef93fd7000632f28c66aa4eee9d6bdbeb6fca68baa433164a3d8aca8950553",
+                    "sha256": "e7703e5d1aede63b61fb9c1e547d5ce9bb794d86669492423564968ff82df3a6"
+                },
+                "Assets/pizarras/06-pizarra.png": {
+                    "url": "/MyFiles/2026/12/9145_forja_8gvm0ycjz4_06_pizarra.png?myft=539234525ea5dec3adbabe6d4b438896c9212320dd590852e376be83124a193a",
+                    "sha256": "9175b6054bdaf17a872b1ea325267f593257814748e464795fc9dabe8d0aa111"
+                },
+                "Assets/pizarras/02-asistente.png": {
+                    "url": "/MyFiles/2026/12/9146_forja_b4co4kposl_02_asistente.png?myft=ef06ce8c4a4abac3cf78388cf288eac1f37f116e8bd3a4787eaa239c93f9f3fe",
+                    "sha256": "6c9e467c8771564d6a1b84ebf182832e5dad05ce6a43e41327a07718d26c9974"
+                },
+                "Assets/pizarras/03-asistente-columna.png": {
+                    "url": "/MyFiles/2026/12/9147_forja_rdaoy40eut_03_asistente_columna.png?myft=e470119cc2c643c837d55c4571f703e715c5e60639296b184573ebf17ff95f0f",
+                    "sha256": "f4a1b28fdcd2ba8ade04462c22b34facfac4409a677802277ed257c8cf85e59c"
+                },
+                "Assets/pizarras/07-usuarios.png": {
+                    "url": "/MyFiles/2026/12/9148_forja_54jcwcbhwe_07_usuarios.png?myft=1267e969fd8532af1fb0c17530f169aeeb6fb1a7c9799a7f9348ab28ccd2705a",
+                    "sha256": "cc921a1529d0e04973a606dcfe17b107ad61fb436754d11ad0c76547841e6d7d"
+                }
+            }
         }
     },
     "Dev": {}
