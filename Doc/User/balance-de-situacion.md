@@ -7,7 +7,7 @@ Abre el **menú Informes** → **Contabilidad** → **Informes contables** y ent
 ![Pestaña Balances con los botones Nuevo y Generar marcados](../Assets/balance-de-situacion/01-listado.png)
 
 - **Nuevo** (1): abre un balance en blanco.
-- **Generar** (2): crea los tres balances de cada ejercicio que no los tenga (por ejemplo «Balance de Situación 2026»), con las fechas del ejercicio y el comparativo activado.
+- **Generar** (2): pide confirmación y permiso de modificación, y crea los tres balances de cada ejercicio que no los tenga (por ejemplo «Balance de Situación 2026»), con las fechas del ejercicio y el comparativo activado. El mismo botón está también en las pestañas **Diario** y **Sumas y saldos**.
 
 ## ⚙️ Rellenar el balance
 
@@ -17,7 +17,7 @@ Guarda los datos con **Guardar**:
 - **Tipo** (2): elige **Balance de Situación**.
 - **Subtipo** (3): **Abreviado**, **Normal** o **PYMEs**. Por defecto es PYMEs, o Abreviado si la empresa es persona física.
 - **Desde** (4) y **Hasta** (5): el periodo.
-- **Comparativo** (6): añade las cifras del ejercicio anterior. Viene marcado por defecto.
+- **Comparativo** (6): añade las cifras del mismo periodo un año antes, si existe un ejercicio que lo contenga; si no existe, la columna no sale. Viene marcado por defecto.
 
 Con varias empresas aparece también el campo **Empresa**. El campo **Canal** está oculto: si lo rellenas, solo cuentan los asientos de ese canal.
 
@@ -27,17 +27,26 @@ Con varias empresas aparece también el campo **Empresa**. El campo **Canal** es
 
 Pulsa **Imprimir** (7) y se genera el balance en PDF con las filas por niveles. El desplegable del botón ofrece otros formatos. Hasta que lo pulses, la pestaña **Imprimir** solo recuerda que hay que usar el botón.
 
-⚠️ Si no hay datos, avisa con «Sin datos». Si no existen códigos de balance para ese subtipo, avisa de que no hay códigos y te manda a la pestaña **Códigos de balances**.
+## 🧮 Qué cuenta el balance
+
+- Usa el ejercicio que contiene la fecha **Desde**. Si el periodo cruza dos ejercicios, solo suma el primero.
+- Deja fuera los asientos de regularización y de cierre. El asiento de apertura sí entra.
+- La cuenta 129 (resultado del ejercicio) toma el resultado del asiento de regularización del periodo; si no existe, lo calcula sumando las cuentas 6 y 7.
+- El balance solo se genera si hay códigos de **Activo** y de **Pasivo** para el subtipo.
+- Un apartado cuyo total es 0 no aparece.
+- Una cuenta con **Restricción** solo cuenta si su saldo es deudor (**Debe**) o acreedor (**Haber**), según la restricción.
+
+⚠️ Un periodo sin apuntes genera el balance con ceros; «Sin datos» solo sale si no existe un ejercicio que contenga la fecha **Desde**. Si no existen códigos de balance para ese subtipo, avisa de que no hay códigos y te manda a la pestaña **Códigos de balances**.
 
 ## 🧩 Qué cuentas entran en cada apartado
 
-Debajo de la ficha está la pestaña **Códigos de balances** (1), con los códigos del tipo y subtipo del balance. Ahí ves los apartados y, al abrir uno, sus cuentas. Cómo cambiarlos está en [Los códigos de balances](codigos-de-balances.md).
+Debajo de la ficha está la pestaña **Códigos de balances** (1), con los códigos del tipo y subtipo del balance. Ahí ves los apartados y, al abrir uno, sus cuentas. Desde esta pestaña solo puedes abrir los códigos, no crearlos ni borrarlos. Cómo cambiarlos está en [Los códigos de balances](codigos-de-balances.md).
 
 ![Pestaña Códigos de balances dentro de la ficha del balance](../Assets/balance-de-situacion/03-codigos.png)
 
 ## 🛠️ Si el balance no cuadra
 
-Con el modo depuración activado, la ficha muestra un botón **Buscar problemas**. Al pulsarlo avisa de cuentas con el padre mal puesto, de subcuentas cuyo código no empieza por el de su cuenta y de cuentas con saldo que no están en ningún apartado del balance. Es una pista para saber por dónde mirar, no una corrección.
+Con el modo depuración activado y el balance ya guardado, la ficha muestra un botón **Encontrar problemas**. Al pulsarlo avisa de cuentas con el padre mal puesto, de subcuentas cuyo código no empieza por el de su cuenta (y, a modo informativo, de subcuentas con saldo que también podrían pertenecer a otra cuenta más larga) y de cuentas con saldo que no están en ningún apartado del balance. Esta última comprobación ignora las cuentas 6 y 7, usa el saldo acumulado de las subcuentas (no el del periodo) y solo mira el ejercicio que contiene la fecha **Desde**. Es una pista para saber por dónde mirar, no una corrección.
 
 ## Ver también
 

@@ -37,7 +37,7 @@ Para generar el informe pulsa **Compras** (2) o **Ventas** (3).
 ## 📊 Qué contiene el archivo
 
 - Una tabla con los datos del informe: tipo, divisa, fecha usada, rango y, si filtraste, la operación.
-- El listado de líneas: una fila por factura y tipo de impuesto. Si una factura tiene varios tipos de IVA, el código y los datos de la factura solo se escriben en la primera fila.
+- El listado de líneas: una fila por factura y tipo de impuesto. Si una factura tiene varios tipos de IVA, el código y los datos de la factura solo se escriben en la primera fila. Solo entran las líneas con importe o IVA distinto de 0, con los descuentos globales aplicados; no se filtra por estado ni por anuladas, y las rectificativas entran en negativo. La columna **Total** es la de cada fila de impuesto (neto, IVA y recargo menos IRPF y suplidos), no el total de la factura.
 - Las tablas de totales. En **PDF** hay una por IVA, una por recargo y otra por IRPF (cuando hay importes), el resumen y, si se usan, una leyenda con las excepciones de IVA. En **CSV** y **Excel** los totales van en una sola tabla.
 
 Los **suplidos** se suman aparte: no entran en la base ni en los impuestos.
@@ -52,7 +52,7 @@ Si la empresa está en el régimen de bienes usados (solo en los productos de se
 
 ## ⚠️ Diferencias con las facturas
 
-Antes de generar el archivo, el informe compara el neto, el IVA y el recargo que ha calculado con los totales de las facturas del rango (se tolera una diferencia de 0,05). Si no cuadran, **no se descarga nada** y salen avisos como «Diferencia encontrada al calcular el neto de las facturas …», con el código de las facturas afectadas. Abre cada una y pulsa **Guardar** para recalcularla; normalmente basta con eso.
+Antes de generar el archivo, el informe compara el neto, el IVA y el recargo que ha calculado con los totales de las facturas del rango (se tolera una diferencia de 0,05). Si no cuadran, **no se descarga nada** y salen avisos como «Diferencia encontrada al calcular el neto de la facturas …», con el código de las facturas afectadas. Abre cada una y pulsa **Guardar** para recalcularla; normalmente basta con eso.
 
 ## Ver también
 

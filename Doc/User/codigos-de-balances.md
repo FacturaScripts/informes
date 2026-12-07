@@ -10,13 +10,13 @@ Abre el **menú Informes** → **Contabilidad** → **Informes contables** y ent
 
 Haz clic en un código para abrirlo:
 
-- **Código** (1): su identificador.
+- **Código** (1): su identificador, de 1 a 15 caracteres entre letras, números y los signos `_ + . -`.
 - **Naturaleza** (2): **Activo**, **Pasivo**, **Pérdidas y Ganancias** o **Ingresos y Gastos**. Dice a qué balance pertenece.
 - **Subtipo** (3): **Abreviado**, **Normal** o **PYMEs**.
-- **Cálculo** (4): **positivo** o **negativo**, o vacío.
+- **Cálculo** (4): **positivo** suma debe − haber; **negativo** suma haber − debe; vacío usa debe − haber en el Activo y haber − debe en las demás naturalezas.
 - **Descripción 1** (5) a **Descripción 4**, con sus **Nivel 1** a **Nivel 4**: el texto del apartado y de sus subapartados, tal como salen en el balance.
 
-Debajo está la lista **Cuentas** con las cuentas que suma el código. Con **Añadir** (6) incorporas una. Cada cuenta tiene un campo **Restricción** (**debe** o **haber**) que hace que solo cuente su saldo deudor o acreedor.
+Debajo está la lista **Cuentas** con las cuentas que suma el código. Con **Añadir** (6) incorporas una. Cada cuenta tiene un campo **Restricción** (**Debe** o **Haber**) que hace que solo cuente su saldo deudor o acreedor.
 
 ![Código de balance con sus campos y el botón Añadir marcados](../Assets/codigos-de-balances/02-edicion.png)
 
@@ -26,7 +26,7 @@ Para ver solo los códigos de un tipo y subtipo, abre ese balance: su pestaña *
 
 ## 📂 Dónde se usa una cuenta
 
-Abre la cuenta (menú **Contabilidad** → **Cuentas**) y entra en su pestaña **Balances** (1): muestra los códigos que la incluyen y su restricción.
+Abre la cuenta (menú **Contabilidad** → **Cuentas contables**) y entra en su pestaña **Balances** (1): muestra los códigos que la incluyen y su restricción.
 
 ![Pestaña Balances de una cuenta contable](../Assets/codigos-de-balances/03-cuenta.png)
 

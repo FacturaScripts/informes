@@ -414,6 +414,33 @@
                     "sha256": "cc921a1529d0e04973a606dcfe17b107ad61fb436754d11ad0c76547841e6d7d"
                 }
             }
+        },
+        "informe-de-proveedores.md": {
+            "title": "Cómo consultar el informe de proveedores",
+            "title_short": "Informe de proveedores",
+            "ordernum": 45,
+            "keywords": "proveedores,informe,acreedores,activos,nuevos,provincia,deuda",
+            "controllers": "ReportSuppliers",
+            "visibility": true,
+            "idpublication": 5263
+        },
+        "informe-de-agentes.md": {
+            "title": "Cómo consultar el informe de agentes",
+            "title_short": "Informe de agentes",
+            "ordernum": 46,
+            "keywords": "agentes,informe,ventas,comisiones,liquidaciones",
+            "controllers": "ReportAgents",
+            "visibility": true,
+            "idpublication": 5264
+        },
+        "informe-en-las-fichas.md": {
+            "title": "Cómo ver los informes de un cliente, proveedor, agente o usuario",
+            "title_short": "Informe desde la ficha",
+            "ordernum": 80,
+            "keywords": "informe,ficha,cliente,proveedor,agente,usuario,pizarra",
+            "controllers": "EditCliente,EditProveedor,EditAgente,EditUser",
+            "visibility": true,
+            "idpublication": 5265
         }
     },
     "Dev": {}

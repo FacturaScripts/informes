@@ -2,7 +2,7 @@ Una pizarra reúne varios [informes gráficos](informes-graficos.md) en una sola
 
 ## 📋 Dónde están las pizarras
 
-Ve al **menú Informes** → **Gráficos** y abre la pestaña **Pizarra**. El listado muestra todas las pizarras, ordenadas por nombre o por fecha de creación. Las marcadas como **Destacado** salen primero y con el fondo en verde.
+Ve al **menú Informes** → **Gráficos** y abre la pestaña **Pizarra**. El listado muestra todas las pizarras, ordenadas por nombre o por fecha de creación. Las marcadas como **Destacado** salen con el fondo en verde.
 
 En esta pestaña tienes el botón **Nuevo** (1) y el botón **Asistente** (2).
 
@@ -12,7 +12,7 @@ En esta pestaña tienes el botón **Nuevo** (1) y el botón **Asistente** (2).
 
 1. Pulsa **Nuevo**.
 2. Escribe el **Nombre** (1) de la pizarra.
-3. Marca **Destacado** (2) si quieres que aparezca la primera en el listado.
+3. Marca **Destacado** (2) si quieres que se resalte en verde en el listado.
 4. Pulsa **Guardar** (3).
 
 ![Formulario de una pizarra nueva con nombre, destacado y Guardar marcados](../Assets/pizarras/04-nueva-pizarra.png)
@@ -56,6 +56,8 @@ En la pestaña **Usuarios** pulsa **Añadir** (1), elige el **Usuario** y guarda
 ![Pestaña Usuarios de una pizarra con el botón Añadir marcado](../Assets/pizarras/07-usuarios.png)
 
 Cada usuario ve las pizarras que tiene asignadas en la portada del programa, en un cuadro llamado **Pizarra**, con un enlace a cada una. Desde la ficha del propio usuario también se ven las suyas.
+
+Al borrar una pizarra se eliminan sus líneas y sus usuarios, pero no los informes que mostraba.
 
 ⚠️ Asignar una pizarra a un usuario solo la muestra en su portada. Para abrirla, el usuario necesita además tener permiso de acceso a la pantalla de pizarras.
 

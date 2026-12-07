@@ -27,7 +27,7 @@ Bajo los indicadores hay tres gráficos: **Nuevos clientes** de los últimos 12 
 
 ## 🌍 Distribución geográfica y por grupo
 
-Más abajo se muestran tres gráficos: **Clientes por país**, **Clientes por provincia** (del país de la empresa) y **Clientes por grupo**. Los clientes sin grupo se agrupan como **Clientes sin grupo**. Si no hay clientes con provincia informada, el gráfico de provincias muestra **Sin datos**. Después, otro gráfico cuenta los clientes según la provincia de sus facturas.
+Más abajo se muestran tres gráficos: **Clientes por país**, **Clientes por provincia** (del país de la empresa) y **Clientes por grupo**. Los clientes sin grupo se agrupan como **Clientes sin grupo**. En el gráfico de provincias solo cuentan los clientes cuyo contacto de facturación tiene el país de la empresa: los que no tienen país quedan fuera, y los que tienen país pero no provincia aparecen como un sector **Sin datos**. Después, el gráfico **Clientes por provincia (Facturación)** toma la provincia de la factura y, si no la tiene, la del contacto.
 
 ![Gráficos de clientes por país, por provincia y por grupo](../Assets/informe-de-clientes/03-distribucion-geografica.png)
 
@@ -39,7 +39,7 @@ La sección **Deudores** reúne los clientes con facturas sin pagar de la empres
 
 ![Sección Deudores con el gráfico y la tabla](../Assets/informe-de-clientes/04-deudores.png)
 
-La deuda es la suma del total de las facturas sin marcar como pagadas, aunque aún no hayan vencido.
+La deuda es la suma del total de las facturas sin marcar como pagadas, aunque aún no hayan vencido. La tabla no incluye a los clientes cuyas facturas pendientes suman 0, así que el número del recuadro rojo puede ser menor que el del indicador **Con deuda**.
 
 ## Ver también
 

@@ -17,9 +17,9 @@ Ve al **menú Informes** (1) → **Transporte** (2).
 
 ![Formulario del informe de transporte con las marcas de cada paso](../Assets/informe-de-transportes/02-formulario.png)
 
-Se genera un archivo con una fila por producto: **referencia**, **cantidad** total, **código** de los documentos en los que aparece (separados por comas) y **descripción**. El PDF lleva primero una tabla con el nombre del informe y la fecha; en CSV y XLS esa información va al final.
+Se genera un archivo con una fila por producto y las columnas `cantidad` (total), `codigo` (de los documentos en los que aparece, separados por comas), `descripcion` y `referencia`, en ese orden y con esos nombres, sin traducir. Las líneas sin referencia se agrupan en una sola fila con la referencia vacía. Entran todos los documentos de esa fecha exacta, sin importar su estado ni la empresa. El archivo se llama «Transportistas AlbaranCliente» (o FacturaCliente) más la fecha. El PDF lleva primero una tabla con el nombre del informe y la fecha; en CSV y XLS esa información va al final.
 
-Si no hay documentos con esos filtros, el programa muestra el aviso **Sin datos** y no genera ningún archivo.
+Si no hay documentos con esos filtros, o hay documentos pero sin líneas, el programa muestra el aviso **Sin datos** y no genera ningún archivo.
 
 ## Ver también
 

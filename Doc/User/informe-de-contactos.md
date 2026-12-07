@@ -19,7 +19,7 @@ En la parte superior hay seis tarjetas:
 
 ![Indicadores del informe de contactos](../Assets/informe-de-contactos/02-indicadores.png)
 
-⚠️ **Sin fuente** y **Sin intereses** dependen del plugin CRM. Si no está instalado, esos datos no existen y las dos tarjetas muestran 0.
+⚠️ **Sin fuente** y **Sin intereses** dependen de las tablas de fuentes e intereses del CRM: si no existen, las dos tarjetas muestran 0. **Sin fuente** cuenta también los contactos cuya fuente tiene el nombre vacío.
 
 ## 📈 Evolución
 
@@ -27,7 +27,7 @@ Debajo de los indicadores hay dos gráficos: **Contactos nuevos / mes** (último
 
 ## 🌍 Geografía
 
-**Contactos por país** muestra un mapa y una tabla con el total y el porcentaje de cada país. **Contactos por provincia** hace lo mismo para el país predeterminado del programa. Los contactos sin dato aparecen con un guion (-). Las tablas están plegadas: pulsa el botón **País** o **Provincia** para desplegarlas.
+**Contactos por país** muestra un mapa y una tabla con el total y el porcentaje de cada país. **Contactos por provincia** es un gráfico de árbol con su tabla, solo para el país predeterminado del programa, y el porcentaje se calcula sobre los contactos de ese país. Los contactos sin dato aparecen con un guion (-) en las tablas y como «Sin datos» en el gráfico de árbol. Las tablas están plegadas: pulsa el botón **País (N)** o **Provincia (N)** (con el número de filas) para desplegarlas.
 
 ![Contactos por país y por provincia](../Assets/informe-de-contactos/03-geografia.png)
 
@@ -35,7 +35,7 @@ Debajo de los indicadores hay dos gráficos: **Contactos nuevos / mes** (último
 
 ## 🧲 Fuentes e intereses (solo con CRM)
 
-Con el plugin CRM activo aparecen también los gráficos **Fuentes** e **Intereses**, con los contactos agrupados por fuente y por interés, y su desglose de los últimos 30, 90 y 365 días.
+Con el plugin CRM activo aparecen también los gráficos **Fuentes** e **Intereses**, con los contactos agrupados por fuente y por interés, y su desglose de los últimos 30, 90 y 365 días. Ese desglose cuenta los contactos por su fecha de alta.
 
 ## Ver también
 

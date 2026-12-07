@@ -7,7 +7,7 @@ Abre el **menú Informes** → **Contabilidad** → **Informes contables** y ent
 ![Pestaña Sumas y saldos con los botones Nuevo y Generar marcados](../Assets/balance-de-sumas-y-saldos/01-listado.png)
 
 - **Nuevo**: abre un informe en blanco para que lo rellenes tú.
-- **Generar**: crea uno por cada ejercicio que no tenga ya uno con sus fechas, llamado «Balance de Sumas y Saldos» más el nombre del ejercicio, con **Sin regularización** y **Sin el cierre** marcadas. Crea también el diario y los tres balances de cada ejercicio.
+- **Generar**: crea uno por cada ejercicio que no tenga ya uno con sus fechas, llamado «Balance de Sumas y Saldos» más el nombre del ejercicio, con **Sin apertura**, **Sin regularización** y **Sin el cierre** marcadas. Crea también el diario y los tres balances de cada ejercicio. Pide confirmación y permiso de modificación.
 
 ## ⚙️ Rellenar el informe
 
@@ -16,8 +16,8 @@ Guarda los datos con **Guardar**:
 - **Nombre** (1).
 - **Nivel** (2): el grado de detalle, explicado más abajo.
 - **Desde** (3) y **Hasta** (4): el periodo, obligatorios.
-- **Desde subcuenta** y **Hasta subcuenta**: limitan el informe a un tramo de subcuentas.
-- **Mostrar saldo apertura** (5): añade una columna con el saldo de apertura de cada línea.
+- **Desde subcuenta** y **Hasta subcuenta**: limitan el informe a un tramo de subcuentas. Si rellenas solo **Desde subcuenta**, el programa usa ese mismo valor como final y sale una única subcuenta.
+- **Mostrar saldo apertura** (5): añade una columna con el saldo de apertura. Solo lo traen las subcuentas y los grupos de subcuentas (las filas de cuenta muestran 0) y se toma del primer asiento de apertura del ejercicio.
 - **Sin apertura** (6), **Sin regularización** (7) y **Sin el cierre** (8): dejan fuera del cálculo los asientos de apertura, de regularización y de cierre.
 
 Con varias empresas aparece también el campo **Empresa**.
@@ -29,17 +29,17 @@ Con varias empresas aparece también el campo **Empresa**.
 El nivel **no es lineal**:
 
 - **0**: el máximo detalle, todas las cuentas y todas las subcuentas.
-- **1 a 4**: solo cuentas con ese número de dígitos (1 = grupos, 2 = cuentas de dos dígitos…), sin subcuentas. Es lo más resumido.
+- **1 a 4**: las cuentas de hasta ese número de dígitos (el 2 incluye también los grupos de un dígito; el 3, los de uno, dos y tres), sin subcuentas. Es lo más resumido.
 - **5 en adelante**: muestra las cuentas y agrupa las subcuentas por sus primeros dígitos (el nivel 5 por los 5 primeros, el 6 por los 6…).
 - Si el nivel iguala o supera la longitud de subcuenta del ejercicio, sale el detalle completo, como con el 0.
 
-La lista de niveles llega hasta la longitud de subcuenta del ejercicio, con un mínimo de 4.
+El informe usa el ejercicio que contiene la fecha **Desde**: si el periodo cruza dos ejercicios, solo suma el primero.
 
 ## 🖨️ Imprimir
 
 Pulsa **Imprimir** (9). Hasta entonces la pantalla solo muestra la configuración. Se genera un PDF; el desplegable junto al botón ofrece otros formatos. Las cuentas salen con sus importes de debe, haber y saldo, más la columna de apertura si la marcaste.
 
-⚠️ Si el periodo no tiene apuntes, el programa avisa con «Sin datos» y no genera el documento.
+⚠️ Un periodo sin apuntes genera el informe con ceros; «Sin datos» solo sale si no existe un ejercicio que contenga la fecha **Desde**.
 
 ## Ver también
 

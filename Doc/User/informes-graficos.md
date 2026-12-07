@@ -40,14 +40,14 @@ Pulsa **Guardar** y debajo, en la pestaña **Gráfico**, aparece el gráfico con
 
 La operación sobre X decide cómo se agrupan los valores de la columna X:
 
-- **Agrupar por día**, **por semana**, **por mes**, **por meses** y **por año**, para columnas de fecha. Ten en cuenta la diferencia: **Agrupar por mes** reúne cada mes del año (01 a 12) de todos los años en una sola barra, mientras que **Agrupar por meses** separa cada mes de cada año (por ejemplo, 2026-03). **Agrupar por hora** reúne por hora del día.
+- **Agrupar por día**, **por semana**, **por mes**, **por meses** y **por año**, para columnas de fecha. Ten en cuenta la diferencia: **Agrupar por mes** reúne cada mes del año (01 a 12) de todos los años en una sola barra, mientras que **Agrupar por meses** separa cada mes de cada año (por ejemplo, 2026-03). **Agrupar por hora** reúne por hora del día (en pantalla esta opción se ve con su nombre técnico, `group-by-hour`).
 - Las variantes **(unixtime)** hacen lo mismo con columnas que guardan la fecha como número de segundos.
 - **Tiene valor** y **No tiene valor** separan los registros según la columna esté rellena o vacía.
 - Si la dejas en blanco, se agrupa por el valor de la columna tal cual (por ejemplo, por serie o por país).
 
 ### Operaciones sobre el eje Y
 
-**Suma**, **Media**, **Máximo** y **Mínimo** se aplican a la **Columna Y**. La operación de contar cuenta los registros. Si dejas la columna Y y su operación en blanco, el informe cuenta los registros de cada grupo.
+**Suma**, **Media**, **Máximo** y **Mínimo** se aplican a la **Columna Y**. La operación de contar (en pantalla se ve como `count`) cuenta los registros. Si dejas la columna Y y su operación en blanco, el informe cuenta los registros de cada grupo; si eliges una columna Y y dejas la operación en blanco, se suma.
 
 ### Tipo mapa
 
@@ -59,7 +59,7 @@ Para limitar los datos del informe, por ejemplo a las facturas de 2026, abre la 
 
 ![Pestaña Filtros con dos filtros de fecha](../Assets/informes-graficos/05-filtros.png)
 
-Los operadores disponibles son `=`, `!=`, `>`, `>=`, `<`, `<=`, la coincidencia parcial (`like`) y las comprobaciones de valor vacío y no vacío. Las fechas se escriben como año-mes-día.
+Los operadores disponibles son `=`, `!=`, `>`, `>=`, `<`, `<=`, la coincidencia parcial y las comprobaciones de valor vacío y no vacío, que en pantalla se ven como `like`, `is-null` e `is-not-null`. Las fechas se escriben como año-mes-día.
 
 En el **Valor** puedes escribir una fecha dinámica en lugar de una fija, para que el gráfico se mantenga al día solo. Algunas de las que ofrece el desplegable son `{today}`, `{-7 days}`, `{-1 month}`, `{-1 year}`, `{first day of this month}`, `{first day of this year}` y `{last day of last year}`.
 
@@ -86,6 +86,14 @@ El gráfico muestra las dos series y una tercera con la diferencia (el valor del
 ![Informe de 2026 comparado con el de 2024](../Assets/informes-graficos/07-informe-comparado.png)
 
 ⚠️ Los valores se emparejan por el texto del eje X. Si agrupas **por meses**, cada mes lleva su año (2026-01 frente a 2024-01) y no coinciden entre sí; usa **Agrupar por mes** para que el 01 de un año se compare con el 01 del otro.
+
+## 🗑️ Borrar un informe
+
+Al borrar un informe se eliminan también sus filtros y sus líneas en las pizarras que lo usaban. Los informes no se borran al borrar una pizarra.
+
+## 🔐 Permisos
+
+Al instalar el plugin el programa crea el rol **Informes**, con acceso a los gráficos, las pizarras y la mayoría de los informes. Las acciones **Generar**, **Asistente** y **Copiar** exigen además permiso para modificar.
 
 ## Ver también
 
