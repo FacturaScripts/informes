@@ -255,6 +255,7 @@
     "sales-per-paymethod": "Ödeme yöntemine göre satışlar",
     "sales-per-serie": "Seriye göre satışlar",
     "screen": "Ekran",
+    "self-assessed-tax": "Kendi üzerine tahakkuk ettirilen vergi",
     "short-situation-results": "Kısa vadeli hazine durum sonuçları",
     "show-balance-opening": "Açılış bakiyesini göster",
     "social-security-pending-collection": "Tahsil edilmemiş sosyal güvenlik",
@@ -269,5 +270,6 @@
     "voluntary-reserves": "Gönüllü rezervler",
     "with-debt": "Borçlu",
     "without-opening": "Açılış yok",
+    "without-operation": "İşlemsiz",
     "y-operation": "Y üzerinde işlem"
 }

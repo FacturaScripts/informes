@@ -255,6 +255,7 @@
     "sales-per-paymethod": "Vendas por forma de pago",
     "sales-per-serie": "Vendas por serie",
     "screen": "Pantalla",
+    "self-assessed-tax": "Cota autorrepercutida",
     "short-situation-results": "Resultados situación tesourería a curto prazo",
     "show-balance-opening": "Mostrar saldo de apertura",
     "social-security-pending-collection": "Seguridade social pendente de cobro",
@@ -269,5 +270,6 @@
     "voluntary-reserves": "Reservas voluntarias",
     "with-debt": "Con débeda",
     "without-opening": "Sen apertura",
+    "without-operation": "Sen operación",
     "y-operation": "Operación sobre Y"
 }

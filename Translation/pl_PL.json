@@ -255,6 +255,7 @@
     "sales-per-paymethod": "Sprzedaż według metody płatności",
     "sales-per-serie": "Sprzedaż na serię",
     "screen": "Ekran",
+    "self-assessed-tax": "Kwota podatku naliczonego przez podatnika",
     "short-situation-results": "Krótkoterminowe wyniki sytuacji finansowej",
     "show-balance-opening": "Pokaż saldo otwarcia",
     "social-security-pending-collection": "Zbiórka społeczna w oczekiwaniu na zapłatę",
@@ -269,5 +270,6 @@
     "voluntary-reserves": "Rezerwy dobrowolne",
     "with-debt": "Z zadłużeniem",
     "without-opening": "Bez otwarcia",
+    "without-operation": "Bez transakcji",
     "y-operation": "Operacja dotycząca Y"
 }

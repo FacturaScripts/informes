@@ -255,6 +255,7 @@
     "sales-per-paymethod": "按付款方式销售",
     "sales-per-serie": "按系列销售",
     "screen": "屏幕",
+    "self-assessed-tax": "自行计征税额",
     "short-situation-results": "短期资金状况结果",
     "show-balance-opening": "显示期初余额",
     "social-security-pending-collection": "待收社会保障",
@@ -269,5 +270,6 @@
     "voluntary-reserves": "任意公积",
     "with-debt": "有欠款",
     "without-opening": "不含开账",
+    "without-operation": "无交易",
     "y-operation": "Y 运算"
 }

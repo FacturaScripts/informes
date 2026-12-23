@@ -255,6 +255,7 @@
     "sales-per-paymethod": "Vendes per forma de pagament",
     "sales-per-serie": "Vendes per sèrie",
     "screen": "Pantalla",
+    "self-assessed-tax": "Quota autorepercutida",
     "short-situation-results": "Resultats situació tresoreria a curt termini",
     "show-balance-opening": "Mostrar saldo obertura",
     "social-security-pending-collection": "Seguretat social pendent de cobrament",
@@ -269,5 +270,6 @@
     "voluntary-reserves": "Reserves voluntàries",
     "with-debt": "Amb deute",
     "without-opening": "Sense obertura",
+    "without-operation": "Sense operació",
     "y-operation": "Operació sobre Y"
 }

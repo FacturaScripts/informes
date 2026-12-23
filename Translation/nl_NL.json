@@ -255,6 +255,7 @@
     "sales-per-paymethod": "Verkopen per betaalmethode",
     "sales-per-serie": "Verkopen per serie",
     "screen": "Scherm",
+    "self-assessed-tax": "Zelf in rekening gebrachte belasting",
     "short-situation-results": "Resultaten van de kortetermijnsituatie van de kaspositie",
     "show-balance-opening": "Openingssaldo weergeven",
     "social-security-pending-collection": "Te innen sociale zekerheid",
@@ -269,5 +270,6 @@
     "voluntary-reserves": "Vrijwillige reserves",
     "with-debt": "Met schuld",
     "without-opening": "Zonder opening",
+    "without-operation": "Zonder handeling",
     "y-operation": "Bewerking op Y"
 }

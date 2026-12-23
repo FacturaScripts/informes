@@ -255,6 +255,7 @@
     "sales-per-paymethod": "Vendas por forma de pagamento",
     "sales-per-serie": "Vendas por série",
     "screen": "Ecrã",
+    "self-assessed-tax": "IVA autoliquidado",
     "short-situation-results": "Resultados de situação de tesouraria a curto prazo",
     "show-balance-opening": "Mostrar saldo de abertura",
     "social-security-pending-collection": "Segurança social pendente de cobrança",
@@ -269,5 +270,6 @@
     "voluntary-reserves": "Reservas voluntárias",
     "with-debt": "Com dívida",
     "without-opening": "Sem abertura",
+    "without-operation": "Sem operação",
     "y-operation": "Operação sobre Y"
 }

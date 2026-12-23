@@ -255,6 +255,7 @@
     "sales-per-paymethod": "Ventes par mode de paiement",
     "sales-per-serie": "Ventes par série",
     "screen": "Écran",
+    "self-assessed-tax": "Montant auto-liquidé",
     "short-situation-results": "Résultats de la trésorerie à court terme",
     "show-balance-opening": "Afficher le solde d'ouverture",
     "social-security-pending-collection": "Sécurité sociale en attente de réception",
@@ -269,5 +270,6 @@
     "voluntary-reserves": "Réserves volontaires",
     "with-debt": "Avec une dette",
     "without-opening": "Sans ouverture",
+    "without-operation": "Sans opération",
     "y-operation": "Opération sur Y"
 }

@@ -255,6 +255,7 @@
     "sales-per-paymethod": "Verkäufe nach Zahlungsmethode",
     "sales-per-serie": "Verkäufe nach Serie",
     "screen": "Bildschirm",
+    "self-assessed-tax": "Selbst berechneter Steuerbetrag",
     "short-situation-results": "Ergebnisse der kurzfristigen Finanzlage",
     "show-balance-opening": "Eröffnungsbestand anzeigen",
     "social-security-pending-collection": "Sozialversicherung ausstehende Zahlung",
@@ -269,5 +270,6 @@
     "voluntary-reserves": "Freiwillige Rücklagen",
     "with-debt": "Mit Verbindlichkeiten",
     "without-opening": "Ohne Eröffnung",
+    "without-operation": "Ohne Vorgang",
     "y-operation": "Operation über Y"
 }

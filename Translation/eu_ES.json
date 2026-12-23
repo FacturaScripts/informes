@@ -255,6 +255,7 @@
     "sales-per-paymethod": "Ordainketa-modu salmentak",
     "sales-per-serie": "Salmentak serieka",
     "screen": "Pantaila",
+    "self-assessed-tax": "Norberak jasanarazitako kuota",
     "short-situation-results": "Epe laburreko diru-posizioaren emaitzak",
     "show-balance-opening": "Hasierako saldoa erakutsi",
     "social-security-pending-collection": "Gizarte Segurantza kobratzeko zain",
@@ -269,5 +270,6 @@
     "voluntary-reserves": "Borondatezko erreserbak",
     "with-debt": "Zorrarekin",
     "without-opening": "Irekitzapenik gabe",
+    "without-operation": "Eragiketarik gabe",
     "y-operation": "Y gaineko eragiketa"
 }
