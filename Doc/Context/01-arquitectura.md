@@ -1,6 +1,6 @@
 # Arquitectura
 
-Informes añade al menú `reports` los informes comerciales, contables y fiscales, un generador de gráficos configurables (`Report`) y pizarras (`ReportBoard`) que los agrupan. Versión actual 4.42, `min_version` 2026.1; `compatible` apunta a Modelo303, Modelo115, Modelo111 y CRM. No declara `require` en `facturascripts.ini`: los plugins de la lista se detectan en ejecución con `Plugins::isEnabled()`.
+Informes añade al menú `reports` los informes comerciales, contables y fiscales, un generador de gráficos configurables (`Report`) y pizarras (`ReportBoard`) que los agrupan. Versión actual 4.5, `min_version` 2026.1; `compatible` apunta a Modelo303, Modelo115, Modelo111 y CRM. No declara `require` en `facturascripts.ini`: los plugins de la lista se detectan en ejecución con `Plugins::isEnabled()`.
 
 ## Cómo es hoy
 
