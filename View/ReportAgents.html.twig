@@ -5,257 +5,215 @@
 {% extends "Master/MenuBgTemplate.html.twig" %}
 {% import "Macro/Forms.html.twig" as forms %}
 
+{# Tarjeta con un indicador #}
+{% macro kpi(title, value, icon, color, detail) %}
+    <div class="col-xl-3 col-sm-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="flex-grow-1 text-break">
+                    <div class="small text-muted mb-1">{{ title }}</div>
+                    <div class="h4 mb-0">{{ value }}</div>
+                    <div class="small mt-1">{{ detail }}</div>
+                </div>
+                <i class="{{ icon }} fa-2x text-{{ color }} ms-3" aria-hidden="true"></i>
+            </div>
+        </div>
+    </div>
+{% endmacro %}
+
+{# Variación respecto al año anterior #}
+{% macro variation(value) %}
+    {%- if value is null -%}
+        <span class="text-muted">-</span>
+    {%- else -%}
+        <span class="text-nowrap {{ value > 0 ? 'text-success' : (value < 0 ? 'text-danger' : 'text-muted') }}">
+            {%- if value != 0 %}<i class="fa-solid fa-arrow-{{ value > 0 ? 'up' : 'down' }} me-1" aria-hidden="true"></i>{% endif -%}
+            {{ value > 0 ? '+' }}{{ number(value, 1) }} %
+        </span>
+    {%- endif -%}
+{% endmacro %}
+
+{# Tarjeta con una gráfica de importes #}
+{% macro chart(title, icon, report) %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h6 text-primary mb-3">
+                <i class="{{ icon }} me-1" aria-hidden="true"></i>
+                {{ title }}
+            </h2>
+            {{ report.getChart().render({'height': 300, 'money': true, 'title': ''}) | raw }}
+        </div>
+    </div>
+{% endmacro %}
+
 {% block body %}
     <script src="{{ asset('Plugins/Informes/node_modules/apexcharts/dist/apexcharts.min.js') }}"></script>
     <div class="container-fluid">
-        <div class="d-flex flex-wrap align-items-center gap-3 mt-3 mb-3">
-            <h1 class="h3 mb-0 text-gray-800 me-2">
-                <i class="fa-solid fa-user-tie"></i>
+        <div class="d-flex flex-wrap align-items-end gap-3 mt-3 mb-2">
+            <h1 class="h3 mb-0 me-auto">
+                <i class="fa-solid fa-user-tie" aria-hidden="true"></i>
                 {{ trans('agents-report') }}
             </h1>
-            <ul class="nav nav-pills" id="agentsTabs" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link active" id="tab-invoices-btn" data-bs-toggle="pill"
-                            data-bs-target="#tab-invoices" type="button" role="tab">
-                        <i class="fa-solid fa-file-invoice me-1"></i>
-                        {{ trans('invoices') }}
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="tab-delivery-btn" data-bs-toggle="pill"
-                            data-bs-target="#tab-delivery" type="button" role="tab">
-                        <i class="fa-solid fa-truck me-1"></i>
-                        {{ trans('delivery-notes') }}
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="tab-orders-btn" data-bs-toggle="pill"
-                            data-bs-target="#tab-orders" type="button" role="tab">
-                        <i class="fa-solid fa-cart-shopping me-1"></i>
-                        {{ trans('orders') }}
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="tab-estimates-btn" data-bs-toggle="pill"
-                            data-bs-target="#tab-estimates" type="button" role="tab">
-                        <i class="fa-solid fa-file-lines me-1"></i>
-                        {{ trans('estimations') }}
-                    </button>
-                </li>
-                {% if fsc.comisionesEnabled %}
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="tab-commissions-btn" data-bs-toggle="pill"
-                                data-bs-target="#tab-commissions" type="button" role="tab">
-                            <i class="fa-solid fa-hand-holding-dollar me-1"></i>
-                            {{ trans('commissions') }}
-                        </button>
-                    </li>
+            <form action="{{ fsc.url() }}" method="get" id="reportForm" class="d-flex flex-wrap align-items-end gap-2 mb-0">
+                <input type="hidden" name="tab" value="{{ fsc.activeTab }}">
+                <div class="btn-group" role="group" aria-label="{{ trans('period') }}">
+                    <button type="button" class="btn btn-outline-secondary" data-from="{{ 'now' | date('Y-m-01') }}"
+                            data-to="{{ 'now' | date('Y-m-d') }}">{{ trans('this-month') }}</button>
+                    <button type="button" class="btn btn-outline-secondary" data-from="{{ 'now' | date('Y-01-01') }}"
+                            data-to="{{ 'now' | date('Y-m-d') }}">{{ trans('this-year') }}</button>
+                    <button type="button" class="btn btn-outline-secondary" data-from="{{ 'now' | date('Y') - 1 }}-01-01"
+                            data-to="{{ 'now' | date('Y') - 1 }}-12-31">{{ trans('last-year') }}</button>
+                </div>
+                <div>
+                    <label class="small mb-1" for="datefrom">{{ trans('from-date') }}</label>
+                    <input type="date" class="form-control" id="datefrom" name="datefrom" value="{{ fsc.datefrom }}" required>
+                </div>
+                <div>
+                    <label class="small mb-1" for="dateto">{{ trans('until-date') }}</label>
+                    <input type="date" class="form-control" id="dateto" name="dateto" value="{{ fsc.dateto }}" required>
+                </div>
+                {% if fsc.companies | length > 1 %}
+                    <div>
+                        {{ forms.simpleSelect('selectEmpresa', 'idempresa', fsc.idempresa, fsc.companies, null, 'fa-solid fa-building') }}
+                    </div>
                 {% endif %}
-            </ul>
-            <form action="{{ fsc.url() }}" method="get" id="reportForm" class="mb-0 ms-auto" style="min-width: 260px;">
-                {{ forms.simpleSelect('selectEmpresa', 'idempresa', fsc.idempresa, fsc.companies, null, 'fa-solid fa-building') }}
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-filter me-1" aria-hidden="true"></i>
+                    {{ trans('filter') }}
+                </button>
             </form>
         </div>
+        <p class="text-muted small mb-3">{{ trans('agents-report-help') }}</p>
+
+        <ul class="nav nav-underline mb-3" id="agentsTabs" role="tablist">
+            {% for key, tab in fsc.tabs %}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {{ fsc.activeTab == key ? 'active' }}" data-bs-toggle="pill" data-tab="{{ key }}"
+                            data-bs-target="#tab-{{ key }}" type="button" role="tab">
+                        <i class="{{ tab.icon }} me-1" aria-hidden="true"></i>
+                        {{ trans(tab.title) }}
+                    </button>
+                </li>
+            {% endfor %}
+            {% if fsc.comisionesEnabled %}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {{ fsc.activeTab == 'commissions' ? 'active' }}" data-bs-toggle="pill"
+                            data-tab="commissions" data-bs-target="#tab-commissions" type="button" role="tab">
+                        <i class="fa-solid fa-hand-holding-dollar me-1" aria-hidden="true"></i>
+                        {{ trans('commissions') }}
+                    </button>
+                </li>
+            {% endif %}
+        </ul>
 
         <div class="tab-content" id="agentsTabsContent">
-            {# === FACTURAS === #}
-            <div class="tab-pane fade show active" id="tab-invoices" role="tabpanel">
-                <div class="row">
-                    <div class="col-xl-4 col-lg-5 mb-4 d-flex">
-                        <div class="card shadow-sm w-100">
-                            <div class="card-body">
-                                <h6 class="font-weight-bold text-primary mb-3">
-                                    <i class="fa-solid fa-file-invoice me-1"></i>
-                                    {{ trans('by-agent') }}
-                                </h6>
-                                {{ fsc.facturas.getChart().render({'height': 260}) | raw }}
-                            </div>
-                        </div>
+            {% for key, tab in fsc.tabs %}
+                {% set ranking = tab.ranking %}
+                {% set total = ranking.total %}
+                {% set top = ranking.agents | first %}
+                {% set hasTop = top and top.net > 0 %}
+                <div class="tab-pane fade {{ fsc.activeTab == key ? 'show active' }}" id="tab-{{ key }}" role="tabpanel">
+                    <div class="row">
+                        {{ _self.kpi(trans('net-with-agent'), money(total.net), 'fa-solid fa-coins', 'primary', _self.variation(total.variation)) }}
+                        {{ _self.kpi(trans('number-of-documents'), number(total.count, 0), tab.icon, 'info', '') }}
+                        {{ _self.kpi(trans('average-per-document'), money(total.average), 'fa-solid fa-scale-balanced', 'secondary', '') }}
+                        {{ _self.kpi(trans('top-agent'), hasTop ? top.name : '-', 'fa-solid fa-trophy', 'warning',
+                            hasTop ? money(top.net) ~ ' (' ~ number(top.share, 1) ~ ' %)' : '') }}
                     </div>
-                    <div class="col-xl-8 col-lg-7 mb-4 d-flex">
-                        <div class="card shadow-sm w-100">
-                            <div class="card-body">
-                                <h6 class="font-weight-bold text-primary mb-3">
-                                    <i class="fa-solid fa-chart-bar me-1"></i>
-                                    {{ trans('by-month') }}
-                                </h6>
-                                {{ fsc.facturasByMonth.getChart().render({'height': 260}) | raw }}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="card shadow-sm mb-4">
-                    <div class="card-body">
-                        <h6 class="font-weight-bold text-primary mb-3">
-                            <i class="fa-solid fa-chart-column me-1"></i>
-                            {{ trans('by-year') }}
-                        </h6>
-                        {{ fsc.facturasByYear.getChart().render({'height': 350}) | raw }}
-                    </div>
-                </div>
-            </div>
 
-            {# === ALBARANES === #}
-            <div class="tab-pane fade" id="tab-delivery" role="tabpanel">
-                <div class="row">
-                    <div class="col-xl-4 col-lg-5 mb-4 d-flex">
-                        <div class="card shadow-sm w-100">
-                            <div class="card-body">
-                                <h6 class="font-weight-bold text-primary mb-3">
-                                    <i class="fa-solid fa-truck me-1"></i>
-                                    {{ trans('by-agent') }}
-                                </h6>
-                                {{ fsc.albaranes.getChart().render({'height': 260}) | raw }}
-                            </div>
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-body pb-0">
+                            <h2 class="h6 text-primary mb-3">
+                                <i class="fa-solid fa-ranking-star me-1" aria-hidden="true"></i>
+                                {{ trans('net-by-agent') }}
+                            </h2>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    <th class="text-end">#</th>
+                                    <th>{{ trans('agent') }}</th>
+                                    <th class="text-end">{{ trans('net') }}</th>
+                                    <th style="min-width: 180px; width: 25%;">{{ trans('share-of-total') }}</th>
+                                    <th class="text-end">{{ trans(tab.title) }}</th>
+                                    <th class="text-end">{{ trans('average-per-document') }}</th>
+                                    <th class="text-end">{{ trans('same-dates-last-year') }}</th>
+                                    <th class="text-end">{{ trans('variation') }}</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for agent in ranking.agents %}
+                                    <tr>
+                                        <td class="text-end text-muted">{{ loop.index }}</td>
+                                        <td><a href="EditAgente?code={{ agent.code | url_encode }}">{{ agent.name }}</a></td>
+                                        <td class="text-end text-nowrap fw-bold">{{ money(agent.net) }}</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="progress flex-grow-1 me-2" style="height: 10px;" aria-hidden="true">
+                                                    <div class="progress-bar" style="width: {{ max(0, min(100, agent.share)) }}%"></div>
+                                                </div>
+                                                <span class="small text-end text-nowrap" style="min-width: 55px;">{{ number(agent.share, 1) }} %</span>
+                                            </div>
+                                        </td>
+                                        <td class="text-end">{{ number(agent.count, 0) }}</td>
+                                        <td class="text-end text-nowrap">{{ money(agent.average) }}</td>
+                                        <td class="text-end text-nowrap">{{ money(agent.previous) }}</td>
+                                        <td class="text-end">{{ _self.variation(agent.variation) }}</td>
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="8" class="text-center text-muted py-4">{{ trans('no-sales-by-agents') }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                {% if ranking.agents %}
+                                    <tr class="fw-bold">
+                                        <td></td>
+                                        <td>{{ trans('total') }}</td>
+                                        <td class="text-end text-nowrap">{{ money(total.net) }}</td>
+                                        <td></td>
+                                        <td class="text-end">{{ number(total.count, 0) }}</td>
+                                        <td class="text-end text-nowrap">{{ money(total.average) }}</td>
+                                        <td class="text-end text-nowrap">{{ money(total.previous) }}</td>
+                                        <td class="text-end">{{ _self.variation(total.variation) }}</td>
+                                    </tr>
+                                {% endif %}
+                                {% if ranking.unassigned.count > 0 %}
+                                    <tr class="text-muted">
+                                        <td></td>
+                                        <td>{{ trans('without-agent-not-included') }}</td>
+                                        <td class="text-end text-nowrap">{{ money(ranking.unassigned.net) }}</td>
+                                        <td></td>
+                                        <td class="text-end">{{ number(ranking.unassigned.count, 0) }}</td>
+                                        <td colspan="3"></td>
+                                    </tr>
+                                {% endif %}
+                                </tfoot>
+                            </table>
                         </div>
                     </div>
-                    <div class="col-xl-8 col-lg-7 mb-4 d-flex">
-                        <div class="card shadow-sm w-100">
-                            <div class="card-body">
-                                <h6 class="font-weight-bold text-primary mb-3">
-                                    <i class="fa-solid fa-chart-bar me-1"></i>
-                                    {{ trans('by-month') }}
-                                </h6>
-                                {{ fsc.albaranesByMonth.getChart().render({'height': 260}) | raw }}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="card shadow-sm mb-4">
-                    <div class="card-body">
-                        <h6 class="font-weight-bold text-primary mb-3">
-                            <i class="fa-solid fa-chart-column me-1"></i>
-                            {{ trans('by-year') }}
-                        </h6>
-                        {{ fsc.albaranesByYear.getChart().render({'height': 350}) | raw }}
-                    </div>
-                </div>
-            </div>
 
-            {# === PEDIDOS === #}
-            <div class="tab-pane fade" id="tab-orders" role="tabpanel">
-                <div class="row">
-                    <div class="col-xl-4 col-lg-5 mb-4 d-flex">
-                        <div class="card shadow-sm w-100">
-                            <div class="card-body">
-                                <h6 class="font-weight-bold text-primary mb-3">
-                                    <i class="fa-solid fa-cart-shopping me-1"></i>
-                                    {{ trans('by-agent') }}
-                                </h6>
-                                {{ fsc.pedidos.getChart().render({'height': 260}) | raw }}
-                            </div>
+                    <div class="row">
+                        <div class="col-xl-7">
+                            {{ _self.chart(trans('net-by-month'), 'fa-solid fa-chart-column', tab.byMonth) }}
                         </div>
-                    </div>
-                    <div class="col-xl-8 col-lg-7 mb-4 d-flex">
-                        <div class="card shadow-sm w-100">
-                            <div class="card-body">
-                                <h6 class="font-weight-bold text-primary mb-3">
-                                    <i class="fa-solid fa-chart-bar me-1"></i>
-                                    {{ trans('by-month') }}
-                                </h6>
-                                {{ fsc.pedidosByMonth.getChart().render({'height': 260}) | raw }}
-                            </div>
+                        <div class="col-xl-5">
+                            {{ _self.chart(trans('net-by-year'), 'fa-solid fa-calendar', tab.byYear) }}
                         </div>
                     </div>
                 </div>
-                <div class="card shadow-sm mb-4">
-                    <div class="card-body">
-                        <h6 class="font-weight-bold text-primary mb-3">
-                            <i class="fa-solid fa-chart-column me-1"></i>
-                            {{ trans('by-year') }}
-                        </h6>
-                        {{ fsc.pedidosByYear.getChart().render({'height': 350}) | raw }}
-                    </div>
-                </div>
-            </div>
+            {% endfor %}
 
-            {# === PRESUPUESTOS === #}
-            <div class="tab-pane fade" id="tab-estimates" role="tabpanel">
-                <div class="row">
-                    <div class="col-xl-4 col-lg-5 mb-4 d-flex">
-                        <div class="card shadow-sm w-100">
-                            <div class="card-body">
-                                <h6 class="font-weight-bold text-primary mb-3">
-                                    <i class="fa-solid fa-file-lines me-1"></i>
-                                    {{ trans('by-agent') }}
-                                </h6>
-                                {{ fsc.presupuestos.getChart().render({'height': 260}) | raw }}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-xl-8 col-lg-7 mb-4 d-flex">
-                        <div class="card shadow-sm w-100">
-                            <div class="card-body">
-                                <h6 class="font-weight-bold text-primary mb-3">
-                                    <i class="fa-solid fa-chart-bar me-1"></i>
-                                    {{ trans('by-month') }}
-                                </h6>
-                                {{ fsc.presupuestosByMonth.getChart().render({'height': 260}) | raw }}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="card shadow-sm mb-4">
-                    <div class="card-body">
-                        <h6 class="font-weight-bold text-primary mb-3">
-                            <i class="fa-solid fa-chart-column me-1"></i>
-                            {{ trans('by-year') }}
-                        </h6>
-                        {{ fsc.presupuestosByYear.getChart().render({'height': 350}) | raw }}
-                    </div>
-                </div>
-            </div>
-
-            {# === COMISIONES + LIQUIDACIONES === #}
             {% if fsc.comisionesEnabled %}
-                <div class="tab-pane fade" id="tab-commissions" role="tabpanel">
+                <div class="tab-pane fade {{ fsc.activeTab == 'commissions' ? 'show active' }}" id="tab-commissions" role="tabpanel">
                     <div class="row">
-                        <div class="col-md-6">
-                            <div class="card shadow-sm mb-4">
-                                <div class="card-body">
-                                    <h6 class="font-weight-bold text-success mb-3">
-                                        <i class="fa-solid fa-hand-holding-dollar me-1"></i>
-                                        {{ trans('by-month') }}
-                                    </h6>
-                                    {{ fsc.comisionesByMonth.getChart().render({'height': 260}) | raw }}
-                                </div>
+                        {% for title, report in fsc.commissions %}
+                            <div class="col-xl-6">
+                                {{ _self.chart(trans(title), 'fa-solid fa-chart-column', report) }}
                             </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card shadow-sm mb-4">
-                                <div class="card-body">
-                                    <h6 class="font-weight-bold text-success mb-3">
-                                        <i class="fa-solid fa-chart-column me-1"></i>
-                                        {{ trans('by-year') }}
-                                    </h6>
-                                    {{ fsc.comisionesByYear.getChart().render({'height': 350}) | raw }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="card shadow-sm mb-4">
-                                <div class="card-body">
-                                    <h6 class="font-weight-bold text-info mb-3">
-                                        <i class="fa-solid fa-money-bill-transfer me-1"></i>
-                                        {{ trans('settlements-by-month') }}
-                                    </h6>
-                                    {{ fsc.liquidacionesByMonth.getChart().render({'height': 260}) | raw }}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card shadow-sm mb-4">
-                                <div class="card-body">
-                                    <h6 class="font-weight-bold text-info mb-3">
-                                        <i class="fa-solid fa-chart-column me-1"></i>
-                                        {{ trans('settlements-by-year') }}
-                                    </h6>
-                                    {{ fsc.liquidacionesByYear.getChart().render({'height': 350}) | raw }}
-                                </div>
-                            </div>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
             {% endif %}
@@ -267,9 +225,27 @@
     {{ parent() }}
     <script>
         $(document).ready(function () {
-            $('#selectEmpresa').val('{{ fsc.idempresa }}');
+            const form = $('#reportForm');
+
             $('#selectEmpresa').on('change', function () {
-                $('#reportForm').submit();
+                form.submit();
+            });
+
+            // periodos rápidos
+            form.find('[data-from]').each(function () {
+                const from = $(this).data('from');
+                const to = $(this).data('to');
+                $(this).toggleClass('active', from === $('#datefrom').val() && to === $('#dateto').val());
+                $(this).on('click', function () {
+                    $('#datefrom').val(from);
+                    $('#dateto').val(to);
+                    form.submit();
+                });
+            });
+
+            // conservamos la pestaña al filtrar
+            $('#agentsTabs [data-tab]').on('shown.bs.tab', function () {
+                form.find('[name="tab"]').val($(this).data('tab'));
             });
         });
     </script>

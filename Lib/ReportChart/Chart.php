@@ -20,6 +20,7 @@
 namespace FacturaScripts\Plugins\Informes\Lib\ReportChart;
 
 use FacturaScripts\Core\Base\DataBase;
+use FacturaScripts\Core\DataSrc\Divisas;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Dinamic\Model\Report as DinReport;
 use FacturaScripts\Plugins\Informes\Model\Report;
@@ -101,6 +102,27 @@ abstract class Chart
         }
 
         return $sources;
+    }
+
+    /**
+     * Devuelve una función JavaScript que formatea importes igual que Tools::money().
+     */
+    protected function getMoneyFormatter(?int $decimals = null): string
+    {
+        $flags = JSON_HEX_TAG | JSON_HEX_AMP;
+        $symbol = Divisas::get(Tools::settings('default', 'coddivisa', ''))->simbolo;
+        $right = Tools::settings('default', 'currency_position', 'right') === 'right';
+        $thousands = Tools::settings('default', 'thousands_separator', ' ');
+        $decimal = Tools::settings('default', 'decimal_separator', '.');
+
+        return 'function (value) {'
+            . '  if (value === null || value === undefined || isNaN(value)) { return ""; }'
+            . '  var parts = Math.abs(value).toFixed(' . ($decimals ?? Tools::decimals()) . ').split(".");'
+            . '  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, function () { return ' . json_encode($thousands, $flags) . '; });'
+            . '  return ' . json_encode($right ? '' : $symbol . ' ', $flags)
+            . ' + (value < 0 ? "-" : "") + parts.join(' . json_encode($decimal, $flags) . ')'
+            . ' + ' . json_encode($right ? ' ' . $symbol : '', $flags) . ';'
+            . '}';
     }
 
     protected function getSql(Report $report): string

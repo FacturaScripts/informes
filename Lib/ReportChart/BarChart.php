@@ -26,6 +26,10 @@ namespace FacturaScripts\Plugins\Informes\Lib\ReportChart;
  */
 class BarChart extends AreaChart
 {
+    /**
+     * Opciones: height, horizontal, colors, title (por defecto, el nombre del informe)
+     * y money (true para mostrar los valores como importes, también sobre las barras).
+     */
     public function render(array $dataChart = []): string
     {
         $data = $this->getData();
@@ -38,6 +42,9 @@ class BarChart extends AreaChart
         $chartHeight = isset($dataChart['height']) && $dataChart['height'] > 0 ? $dataChart['height'] : 350;
         $horizontal = !empty($dataChart['horizontal']);
         $colors = !empty($dataChart['colors']) && is_array($dataChart['colors']) ? $dataChart['colors'] : null;
+
+        $title = $dataChart['title'] ?? $this->report->name;
+        $money = !empty($dataChart['money']);
 
         $series = [];
         foreach ($data['datasets'] as $dataset) {
@@ -66,8 +73,9 @@ class BarChart extends AreaChart
             . '    }'
             . '  },'
             . '  dataLabels: {'
-            . '    enabled: false,'
-            . '    offsetY: 0,'
+            . '    enabled: ' . ($money ? 'true' : 'false') . ','
+            . ($money ? '    formatter: ' . $this->getMoneyFormatter(0) . ',' : '')
+            . '    offsetY: ' . ($money && !$horizontal ? '-20' : '0') . ','
             . '    style: {'
             . '      fontSize: "12px",'
             . '      colors: ["#304758"]'
@@ -107,10 +115,12 @@ class BarChart extends AreaChart
             . '    },'
             . '    labels: {'
             . '      show: true'
+            . ($money && !$horizontal ? ', formatter: ' . $this->getMoneyFormatter(0) : '')
             . '    }'
             . '  },'
+            . ($money ? '  tooltip: { y: { formatter: ' . $this->getMoneyFormatter() . ' } },' : '')
             . '  title: {'
-            . '    text: "' . $this->report->name . '",'
+            . '    text: "' . $title . '",'
             . '    floating: false,'
             . '    offsetY: 0,'
             . '    align: "' . ($horizontal ? 'left' : 'center') . '",'

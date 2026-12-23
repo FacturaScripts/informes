@@ -13,7 +13,7 @@ Un controlador por informe, casi todos de solo lectura. Cuelgan del menú `repor
 | `ReportBreakdown` | Desglose de compras y ventas por documento, producto, familia, cliente... | El más grande (~1100 líneas). Filtra por variante o familia con subconsultas `IN` para no multiplicar el neto (`1cf2c8f`) |
 | `ReportProducto` + `Model/Join/*Producto` | Ventas y compras por producto y almacén | Neto de línea con los descuentos globales `dtopor1/2` (`60d8338`) |
 | `ReportTransport` | Documentos por agencia de transporte | Creado en 2022 (`a77fe14`) |
-| `ReportCustomers`, `ReportSuppliers`, `ReportAgents`, `ReportContacts` | Paneles con gráficos ApexCharts hechos con `Report` en modo avanzado | Empresa obligatoria (`de4d818`, `5b3a045`). Agentes añade comisiones y liquidaciones si está el plugin Comisiones; contactos usa CRM si está activo |
+| `ReportCustomers`, `ReportSuppliers`, `ReportAgents`, `ReportContacts` | Paneles con gráficos ApexCharts hechos con `Report` en modo avanzado | Empresa obligatoria (`de4d818`, `5b3a045`). Agentes filtra por periodo y muestra una tabla con neto, documentos y variación frente a las mismas fechas del año anterior (`getRanking()`, SQL propio); los documentos sin agente van aparte y no suman. Añade comisiones y liquidaciones si está el plugin Comisiones; contactos usa CRM si está activo |
 
 ### Impuestos: regímenes especiales
 
@@ -33,4 +33,4 @@ Un controlador por informe, casi todos de solo lectura. Cuelgan del menú `repor
 
 - Un cambio en el cálculo de impuestos del core (`CalculatorModSpain`) obliga a revisar `ReportTaxes` y `Test/main/ReportTaxesTest.php`.
 - En SQL propio, usar `$db->var2str(false)` para los booleanos (en PostgreSQL `suplido = 0` falla: `60d8338`, `11a5bc4`) y `castInteger()` para ordenar números guardados como texto.
-- Sin tests: `ReportBreakdown`, `ReportCustomers`, `ReportSuppliers`, `ReportAgents`, `ReportContacts`, `ReportTransport`, `ReportProducto` y los gráficos. Con tests: impuestos, tesorería, libros, resultados, balances y modelos.
+- Sin tests: `ReportBreakdown`, `ReportCustomers`, `ReportSuppliers`, `ReportContacts`, `ReportTransport`, `ReportProducto` y los gráficos. Con tests: agentes, impuestos, tesorería, libros, resultados, balances y modelos.

@@ -19,72 +19,49 @@
 
 namespace FacturaScripts\Plugins\Informes\Controller;
 
+use DateTime;
 use FacturaScripts\Core\DataSrc\Empresas;
 use FacturaScripts\Core\Plugins;
 use FacturaScripts\Core\Template\Controller;
+use FacturaScripts\Core\Tools;
 use FacturaScripts\Plugins\Informes\Model\Report;
 
+/**
+ * Panel con las ventas de los agentes en un periodo, comparadas con las mismas fechas del año anterior.
+ */
 class ReportAgents extends Controller
 {
-    /** @var array lista de agentes [codagente => nombre] */
-    public $agents = [];
+    /** @var array documentos de venta que se muestran, uno por pestaña */
+    const DOCUMENTS = [
+        'invoices' => ['table' => 'facturascli', 'title' => 'invoices', 'icon' => 'fa-solid fa-file-invoice'],
+        'delivery' => ['table' => 'albaranescli', 'title' => 'delivery-notes', 'icon' => 'fa-solid fa-truck'],
+        'orders' => ['table' => 'pedidoscli', 'title' => 'orders', 'icon' => 'fa-solid fa-cart-shopping'],
+        'estimates' => ['table' => 'presupuestoscli', 'title' => 'estimations', 'icon' => 'fa-solid fa-file-lines']
+    ];
 
-    /** @var array todas las empresas a listar en el formulario [idEmpresa => nombre empresa] */
-    public $companies = [];
-
-    /** @var int empresa seleccionada (obligatoria) */
-    public $idempresa;
-
-    /** @var Report gráfica de albaranes por agente */
-    public $albaranes;
-
-    /** @var Report gráfica de comisiones por mes */
-    public $comisionesByMonth;
-
-    /** @var Report gráfica de comisiones por año */
-    public $comisionesByYear;
+    /** @var string pestaña activa */
+    public $activeTab = 'invoices';
 
     /** @var bool indica si el plugin Comisiones está activo */
     public $comisionesEnabled = false;
 
-    /** @var Report gráfica de liquidaciones por mes */
-    public $liquidacionesByMonth;
+    /** @var Report[] gráficas de comisiones y liquidaciones */
+    public $commissions = [];
 
-    /** @var Report gráfica de liquidaciones por año */
-    public $liquidacionesByYear;
+    /** @var array todas las empresas a listar en el formulario [idEmpresa => nombre empresa] */
+    public $companies = [];
 
-    /** @var Report gráfica de albaranes por mes (último año) */
-    public $albaranesByMonth;
+    /** @var string fecha inicial del periodo (Y-m-d) */
+    public $datefrom;
 
-    /** @var Report gráfica de albaranes por año */
-    public $albaranesByYear;
+    /** @var string fecha final del periodo (Y-m-d) */
+    public $dateto;
 
-    /** @var Report gráfica de facturas por agente */
-    public $facturas;
+    /** @var int empresa seleccionada (obligatoria) */
+    public $idempresa;
 
-    /** @var Report gráfica de facturas por mes (último año) */
-    public $facturasByMonth;
-
-    /** @var Report gráfica de facturas por año */
-    public $facturasByYear;
-
-    /** @var Report gráfica de pedidos por agente */
-    public $pedidos;
-
-    /** @var Report gráfica de pedidos por mes (último año) */
-    public $pedidosByMonth;
-
-    /** @var Report gráfica de pedidos por año */
-    public $pedidosByYear;
-
-    /** @var Report gráfica de presupuestos por agente */
-    public $presupuestos;
-
-    /** @var Report gráfica de presupuestos por mes (último año) */
-    public $presupuestosByMonth;
-
-    /** @var Report gráfica de presupuestos por año */
-    public $presupuestosByYear;
+    /** @var array datos de cada pestaña de documentos */
+    public $tabs = [];
 
     public function getPageData(): array
     {
@@ -102,36 +79,116 @@ class ReportAgents extends Controller
         $this->comisionesEnabled = Plugins::isEnabled('Comisiones');
 
         $this->loadCompanies();
-        $this->loadAgentes();
-        $this->loadAlbaranes();
-        $this->loadAlbaranesByMonth();
-        $this->loadAlbaranesByYear();
-        $this->loadFacturas();
-        $this->loadFacturasByMonth();
-        $this->loadFacturasByYear();
-        $this->loadPedidos();
-        $this->loadPedidosByMonth();
-        $this->loadPedidosByYear();
-        $this->loadPresupuestos();
-        $this->loadPresupuestosByMonth();
-        $this->loadPresupuestosByYear();
+        $this->loadPeriod();
+        $this->loadActiveTab();
+        $this->loadTabs();
 
         if ($this->comisionesEnabled) {
-            $this->loadComisionesByMonth();
-            $this->loadComisionesByYear();
-            $this->loadLiquidacionesByMonth();
-            $this->loadLiquidacionesByYear();
+            $this->loadCommissions();
         }
 
         $this->view('ReportAgents.html.twig');
     }
 
-    protected function loadAgentes(): void
+    /**
+     * Devuelve las ventas de cada agente en el periodo, de mayor a menor neto. Incluye a los agentes
+     * que solo vendieron en el periodo anterior. Las ventas sin agente se devuelven aparte.
+     */
+    protected function getRanking(string $table): array
     {
-        $rows = $this->db()->select("SELECT codagente, nombre FROM agentes WHERE debaja = false ORDER BY nombre ASC");
-        foreach ($rows as $row) {
-            $this->agents[$row['codagente']] = $row['nombre'];
+        $current = $this->getSales($table, $this->datefrom, $this->dateto);
+        $previous = $this->getSales($table, $this->previousYear($this->datefrom), $this->previousYear($this->dateto));
+
+        $unassigned = $current[''] ?? ['net' => 0.0, 'count' => 0];
+        unset($current[''], $previous['']);
+
+        $totalNet = array_sum(array_column($current, 'net'));
+        $totalCount = array_sum(array_column($current, 'count'));
+        $totalPrevious = array_sum(array_column($previous, 'net'));
+
+        $agents = [];
+        foreach ($current + $previous as $code => $row) {
+            // las claves numéricas de un array son enteros en PHP
+            $net = $current[$code]['net'] ?? 0.0;
+            $count = $current[$code]['count'] ?? 0;
+            $agents[] = $this->getRankingRow($net, $count, $previous[$code]['net'] ?? 0.0) + [
+                'code' => (string)$code,
+                'name' => $row['name'],
+                'share' => $totalNet > 0 ? round($net * 100 / $totalNet, 1) : 0.0
+            ];
         }
+
+        usort($agents, function (array $a, array $b) {
+            return [$b['net'], $a['name']] <=> [$a['net'], $b['name']];
+        });
+
+        return [
+            'agents' => $agents,
+            'total' => $this->getRankingRow($totalNet, $totalCount, $totalPrevious),
+            'unassigned' => $unassigned
+        ];
+    }
+
+    protected function getRankingRow(float $net, int $count, float $previous): array
+    {
+        return [
+            'net' => $net,
+            'count' => $count,
+            'average' => $count > 0 ? $net / $count : 0.0,
+            'previous' => $previous,
+            // sin ventas anteriores no hay porcentaje con el que comparar
+            'variation' => $previous > 0 ? round(($net - $previous) * 100 / $previous, 1) : null
+        ];
+    }
+
+    /**
+     * Devuelve el neto y el número de documentos por agente. La clave vacía agrupa los documentos sin agente.
+     */
+    protected function getSales(string $table, string $from, string $to): array
+    {
+        $db = $this->db();
+        if (false === $db->tableExists($table)) {
+            return [];
+        }
+
+        $sql = 'SELECT d.codagente, a.nombre, COUNT(*) as num, SUM(d.neto) as neto'
+            . ' FROM ' . $table . ' d'
+            . ' LEFT JOIN agentes a ON d.codagente = a.codagente'
+            . ' WHERE d.idempresa = ' . $db->var2str((int)$this->idempresa)
+            . ' AND d.fecha >= ' . $db->var2str($from)
+            . ' AND d.fecha <= ' . $db->var2str($to)
+            . ' GROUP BY d.codagente, a.nombre';
+
+        $sales = [];
+        foreach ($db->select($sql) as $row) {
+            $code = $row['codagente'] ?? '';
+            $sales[$code] = [
+                // Twig ya escapa el nombre al mostrarlo
+                'name' => Tools::fixHtml($row['nombre'] ?? $code),
+                'net' => (float)$row['neto'],
+                'count' => (int)$row['num']
+            ];
+        }
+
+        return $sales;
+    }
+
+    protected function loadActiveTab(): void
+    {
+        $tab = (string)$this->request()->queryOrInput('tab', '');
+        if (isset(self::DOCUMENTS[$tab]) || ($tab === 'commissions' && $this->comisionesEnabled)) {
+            $this->activeTab = $tab;
+        }
+    }
+
+    protected function loadCommissions(): void
+    {
+        $this->commissions = [
+            'commissions-by-month' => $this->newReport('facturascli', 'totalcomision', 'MONTHS', 'commissions'),
+            'commissions-by-year' => $this->newReport('facturascli', 'totalcomision', 'YEAR', 'commissions'),
+            'settlements-by-month' => $this->newReport('liquidacionescomisiones', 'total', 'MONTHS', 'total', false),
+            'settlements-by-year' => $this->newReport('liquidacionescomisiones', 'total', 'YEAR', 'total', false)
+        ];
     }
 
     protected function loadCompanies(): void
@@ -148,270 +205,76 @@ class ReportAgents extends Controller
         }
     }
 
-    protected function applyEmpresaFilter(Report $report, string $column = 'idempresa'): void
+    /**
+     * Carga el periodo solicitado. Por defecto, desde el 1 de enero hasta hoy.
+     */
+    protected function loadPeriod(): void
     {
-        $report->addCustomFilter($column, '=', (int)$this->idempresa);
+        $from = (string)$this->request()->queryOrInput('datefrom', '');
+        $to = (string)$this->request()->queryOrInput('dateto', '');
+
+        $this->dateto = $this->isValidDate($to) ? $to : date('Y-m-d');
+        $this->datefrom = $this->isValidDate($from) ? $from : substr($this->dateto, 0, 4) . '-01-01';
+
+        if ($this->datefrom > $this->dateto) {
+            [$this->datefrom, $this->dateto] = [$this->dateto, $this->datefrom];
+        }
     }
 
-    protected function loadAlbaranes(): void
+    protected function loadTabs(): void
     {
-        $report = new Report();
-        $report->type = Report::TYPE_PIE;
-        $report->table = 'albaranescli f';
-        $report->xcolumn = 'COALESCE(a.nombre, f.codagente)';
-        $report->ycolumn = 'f.neto';
-        $report->yoperation = 'SUM';
-
-        Report::activateAdvancedReport(true);
-        $report->addCustomJoin('LEFT JOIN agentes a ON f.codagente = a.codagente');
-        $report->addCustomFilter('f.codagente', 'IS NOT NULL', '');
-        $this->applyEmpresaFilter($report, 'f.idempresa');
-
-        $this->albaranes = $report;
+        foreach (self::DOCUMENTS as $key => $document) {
+            $this->tabs[$key] = $document + [
+                'ranking' => $this->getRanking($document['table']),
+                'byMonth' => $this->newReport($document['table'], 'neto', 'MONTHS', 'net'),
+                'byYear' => $this->newReport($document['table'], 'neto', 'YEAR', 'net')
+            ];
+        }
     }
 
-    protected function loadAlbaranesByMonth(): void
+    /**
+     * Crea una gráfica de barras. Por meses usa el periodo elegido y por años, todo el historial.
+     */
+    protected function newReport(string $table, string $column, string $operation, string $name, bool $onlyAgents = true): Report
     {
         $report = new Report();
-        $report->type = Report::TYPE_LINE;
-        $report->table = 'albaranescli';
-        $report->xcolumn = 'fecha';
-        $report->ycolumn = 'neto';
-        $report->xoperation = 'MONTHS';
-        $report->yoperation = 'SUM';
-        $report->addFieldXName('');
-        $report->addCustomFilter('fecha', '>=', '{-1 year}');
-        $report->addCustomFilter('fecha', '<=', '{today}');
-        $this->applyEmpresaFilter($report);
-
-        $this->albaranesByMonth = $report;
-    }
-
-    protected function loadAlbaranesByYear(): void
-    {
-        $report = new Report();
+        $report->name = Tools::trans($name);
         $report->type = Report::TYPE_BAR;
-        $report->table = 'albaranescli';
+        $report->table = $table;
         $report->xcolumn = 'fecha';
-        $report->ycolumn = 'neto';
-        $report->xoperation = 'YEAR';
+        $report->ycolumn = $column;
+        $report->xoperation = $operation;
         $report->yoperation = 'SUM';
-        $report->addFieldXName('');
-        $this->applyEmpresaFilter($report);
+        $report->addCustomFilter('idempresa', '=', (string)$this->idempresa);
 
-        $this->albaranesByYear = $report;
+        if ($onlyAgents) {
+            $report->addCustomFilter('codagente', 'IS NOT NULL', '');
+        }
+
+        if ($operation === 'MONTHS') {
+            $report->addCustomFilter('fecha', '>=', $this->datefrom);
+            $report->addCustomFilter('fecha', '<=', $this->dateto);
+        }
+
+        return $report;
     }
 
-    protected function loadComisionesByMonth(): void
+    /**
+     * Devuelve la misma fecha del año anterior. El 29 de febrero pasa a ser el 28.
+     */
+    protected function previousYear(string $date): string
     {
-        $report = new Report();
-        $report->type = Report::TYPE_LINE;
-        $report->table = 'facturascli';
-        $report->xcolumn = 'fecha';
-        $report->ycolumn = 'totalcomision';
-        $report->xoperation = 'MONTHS';
-        $report->yoperation = 'SUM';
-        $report->addFieldXName('');
-        $report->addCustomFilter('fecha', '>=', '{-1 year}');
-        $report->addCustomFilter('fecha', '<=', '{today}');
-        $report->addCustomFilter('codagente', 'IS NOT NULL', '');
-        $this->applyEmpresaFilter($report);
+        [$year, $month, $day] = explode('-', $date);
+        if ($month === '02' && $day === '29') {
+            $day = '28';
+        }
 
-        $this->comisionesByMonth = $report;
+        return sprintf('%04d-%s-%s', (int)$year - 1, $month, $day);
     }
 
-    protected function loadComisionesByYear(): void
+    private function isValidDate(string $date): bool
     {
-        $report = new Report();
-        $report->type = Report::TYPE_BAR;
-        $report->table = 'facturascli';
-        $report->xcolumn = 'fecha';
-        $report->ycolumn = 'totalcomision';
-        $report->xoperation = 'YEAR';
-        $report->yoperation = 'SUM';
-        $report->addFieldXName('');
-        $report->addCustomFilter('codagente', 'IS NOT NULL', '');
-        $this->applyEmpresaFilter($report);
-
-        $this->comisionesByYear = $report;
-    }
-
-    protected function loadLiquidacionesByMonth(): void
-    {
-        $report = new Report();
-        $report->type = Report::TYPE_LINE;
-        $report->table = 'liquidacionescomisiones';
-        $report->xcolumn = 'fecha';
-        $report->ycolumn = 'total';
-        $report->xoperation = 'MONTHS';
-        $report->yoperation = 'SUM';
-        $report->addFieldXName('');
-        $report->addCustomFilter('fecha', '>=', '{-1 year}');
-        $report->addCustomFilter('fecha', '<=', '{today}');
-        $this->applyEmpresaFilter($report);
-
-        $this->liquidacionesByMonth = $report;
-    }
-
-    protected function loadLiquidacionesByYear(): void
-    {
-        $report = new Report();
-        $report->type = Report::TYPE_BAR;
-        $report->table = 'liquidacionescomisiones';
-        $report->xcolumn = 'fecha';
-        $report->ycolumn = 'total';
-        $report->xoperation = 'YEAR';
-        $report->yoperation = 'SUM';
-        $report->addFieldXName('');
-        $this->applyEmpresaFilter($report);
-
-        $this->liquidacionesByYear = $report;
-    }
-
-    protected function loadFacturas(): void
-    {
-        $report = new Report();
-        $report->type = Report::TYPE_PIE;
-        $report->table = 'facturascli f';
-        $report->xcolumn = 'COALESCE(a.nombre, f.codagente)';
-        $report->ycolumn = 'f.neto';
-        $report->yoperation = 'SUM';
-
-        Report::activateAdvancedReport(true);
-        $report->addCustomJoin('LEFT JOIN agentes a ON f.codagente = a.codagente');
-        $report->addCustomFilter('f.codagente', 'IS NOT NULL', '');
-        $this->applyEmpresaFilter($report, 'f.idempresa');
-
-        $this->facturas = $report;
-    }
-
-    protected function loadFacturasByMonth(): void
-    {
-        $report = new Report();
-        $report->type = Report::TYPE_LINE;
-        $report->table = 'facturascli';
-        $report->xcolumn = 'fecha';
-        $report->ycolumn = 'neto';
-        $report->xoperation = 'MONTHS';
-        $report->yoperation = 'SUM';
-        $report->addFieldXName('');
-        $report->addCustomFilter('fecha', '>=', '{-1 year}');
-        $report->addCustomFilter('fecha', '<=', '{today}');
-        $this->applyEmpresaFilter($report);
-
-        $this->facturasByMonth = $report;
-    }
-
-    protected function loadFacturasByYear(): void
-    {
-        $report = new Report();
-        $report->type = Report::TYPE_BAR;
-        $report->table = 'facturascli';
-        $report->xcolumn = 'fecha';
-        $report->ycolumn = 'neto';
-        $report->xoperation = 'YEAR';
-        $report->yoperation = 'SUM';
-        $report->addFieldXName('');
-        $this->applyEmpresaFilter($report);
-
-        $this->facturasByYear = $report;
-    }
-
-    protected function loadPedidos(): void
-    {
-        $report = new Report();
-        $report->type = Report::TYPE_PIE;
-        $report->table = 'pedidoscli f';
-        $report->xcolumn = 'COALESCE(a.nombre, f.codagente)';
-        $report->ycolumn = 'f.neto';
-        $report->yoperation = 'SUM';
-
-        Report::activateAdvancedReport(true);
-        $report->addCustomJoin('LEFT JOIN agentes a ON f.codagente = a.codagente');
-        $report->addCustomFilter('f.codagente', 'IS NOT NULL', '');
-        $this->applyEmpresaFilter($report, 'f.idempresa');
-
-        $this->pedidos = $report;
-    }
-
-    protected function loadPedidosByMonth(): void
-    {
-        $report = new Report();
-        $report->type = Report::TYPE_LINE;
-        $report->table = 'pedidoscli';
-        $report->xcolumn = 'fecha';
-        $report->ycolumn = 'neto';
-        $report->xoperation = 'MONTHS';
-        $report->yoperation = 'SUM';
-        $report->addFieldXName('');
-        $report->addCustomFilter('fecha', '>=', '{-1 year}');
-        $report->addCustomFilter('fecha', '<=', '{today}');
-        $this->applyEmpresaFilter($report);
-
-        $this->pedidosByMonth = $report;
-    }
-
-    protected function loadPedidosByYear(): void
-    {
-        $report = new Report();
-        $report->type = Report::TYPE_BAR;
-        $report->table = 'pedidoscli';
-        $report->xcolumn = 'fecha';
-        $report->ycolumn = 'neto';
-        $report->xoperation = 'YEAR';
-        $report->yoperation = 'SUM';
-        $report->addFieldXName('');
-        $this->applyEmpresaFilter($report);
-
-        $this->pedidosByYear = $report;
-    }
-
-    protected function loadPresupuestos(): void
-    {
-        $report = new Report();
-        $report->type = Report::TYPE_PIE;
-        $report->table = 'presupuestoscli f';
-        $report->xcolumn = 'COALESCE(a.nombre, f.codagente)';
-        $report->ycolumn = 'f.neto';
-        $report->yoperation = 'SUM';
-
-        Report::activateAdvancedReport(true);
-        $report->addCustomJoin('LEFT JOIN agentes a ON f.codagente = a.codagente');
-        $report->addCustomFilter('f.codagente', 'IS NOT NULL', '');
-        $this->applyEmpresaFilter($report, 'f.idempresa');
-
-        $this->presupuestos = $report;
-    }
-
-    protected function loadPresupuestosByMonth(): void
-    {
-        $report = new Report();
-        $report->type = Report::TYPE_LINE;
-        $report->table = 'presupuestoscli';
-        $report->xcolumn = 'fecha';
-        $report->ycolumn = 'neto';
-        $report->xoperation = 'MONTHS';
-        $report->yoperation = 'SUM';
-        $report->addFieldXName('');
-        $report->addCustomFilter('fecha', '>=', '{-1 year}');
-        $report->addCustomFilter('fecha', '<=', '{today}');
-        $this->applyEmpresaFilter($report);
-
-        $this->presupuestosByMonth = $report;
-    }
-
-    protected function loadPresupuestosByYear(): void
-    {
-        $report = new Report();
-        $report->type = Report::TYPE_BAR;
-        $report->table = 'presupuestoscli';
-        $report->xcolumn = 'fecha';
-        $report->ycolumn = 'neto';
-        $report->xoperation = 'YEAR';
-        $report->yoperation = 'SUM';
-        $report->addFieldXName('');
-        $this->applyEmpresaFilter($report);
-
-        $this->presupuestosByYear = $report;
+        $parsed = DateTime::createFromFormat('Y-m-d', $date);
+        return $parsed && $parsed->format('Y-m-d') === $date;
     }
 }
