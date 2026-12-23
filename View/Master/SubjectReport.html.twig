@@ -8,45 +8,6 @@
 {% extends "Master/MenuBgTemplate.html.twig" %}
 {% import "Macro/PeriodReport.html.twig" as panel %}
 
-{# Tabla con las ventas del periodo por país, provincia o grupo #}
-{% macro distribution(title, icon, rows, empty, count) %}
-    {% import "Macro/PeriodReport.html.twig" as panel %}
-    <div class="card shadow-sm mb-4">
-        <div class="card-body pb-0">
-            <h2 class="h6 text-primary mb-3">
-                <i class="{{ icon }} me-1" aria-hidden="true"></i>
-                {{ title }}
-            </h2>
-        </div>
-        <div class="table-responsive" style="max-height: 420px;">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="sticky-top">
-                <tr>
-                    <th>{{ trans('name') }}</th>
-                    <th class="text-end">{{ count }}</th>
-                    <th class="text-end">{{ trans('net') }}</th>
-                    <th style="min-width: 150px; width: 35%;">{{ trans('share-of-total') }}</th>
-                </tr>
-                </thead>
-                <tbody>
-                {% for row in rows %}
-                    <tr>
-                        <td class="{{ row.name is null ? 'text-muted' }}">{{ row.name ?? empty }}</td>
-                        <td class="text-end">{{ number(row.subjects, 0) }}</td>
-                        <td class="text-end text-nowrap fw-bold">{{ money(row.net) }}</td>
-                        <td>{{ panel.share(row.share) }}</td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="4" class="text-center text-muted py-4">{{ trans('no-data') }}</td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-{% endmacro %}
-
 {% block body %}
     <script src="{{ asset('Plugins/Informes/node_modules/apexcharts/dist/apexcharts.min.js') }}"></script>
     <div class="container-fluid">
@@ -212,25 +173,17 @@
                 <p class="text-muted small">{{ trans(labels.help) }}</p>
                 <div class="row">
                     <div class="col-xl-6">
-                        <div class="card shadow-sm mb-4">
-                            <div class="card-body">
-                                <h2 class="h6 text-primary mb-3">
-                                    <i class="fa-solid fa-earth-europe me-1" aria-hidden="true"></i>
-                                    {{ trans(labels.map) }}
-                                </h2>
-                                <div id="regions_div" style="min-height: 320px;"></div>
-                            </div>
-                        </div>
+                        {{ panel.map(trans(labels.map)) }}
                     </div>
                     <div class="col-xl-6">
-                        {{ _self.distribution(trans(labels.countries), 'fa-solid fa-flag', fsc.distribution.countries, trans('no-data'), trans(labels.subjects)) }}
+                        {{ panel.distribution(trans(labels.countries), 'fa-solid fa-flag', fsc.distribution.countries, trans('no-data'), trans(labels.subjects)) }}
                     </div>
                     <div class="col-xl-6">
-                        {{ _self.distribution(trans(labels.provinces) ~ ' (' ~ fsc.companyCountry ~ ')', 'fa-solid fa-map-pin', fsc.distribution.provinces, trans('no-data'), trans(labels.subjects)) }}
+                        {{ panel.distribution(trans(labels.provinces) ~ ' (' ~ fsc.companyCountry ~ ')', 'fa-solid fa-map-pin', fsc.distribution.provinces, trans('no-data'), trans(labels.subjects)) }}
                     </div>
                     {% if fsc.distribution.groups is defined %}
                         <div class="col-xl-6">
-                            {{ _self.distribution(trans('sales-by-customer-group'), 'fa-solid fa-layer-group', fsc.distribution.groups, trans('customers-without-group'), trans(labels.subjects)) }}
+                            {{ panel.distribution(trans('sales-by-customer-group'), 'fa-solid fa-layer-group', fsc.distribution.groups, trans('customers-without-group'), trans(labels.subjects)) }}
                         </div>
                     {% endif %}
                 </div>
@@ -262,32 +215,5 @@
 {% block javascripts %}
     {{ parent() }}
     {{ panel.script() }}
-    <script src="https://www.gstatic.com/charts/loader.js"></script>
-    <script>
-        $(document).ready(function () {
-            // sin conexión a internet no hay mapa
-            if (typeof google === 'undefined') {
-                return;
-            }
-
-            const rows = [['{{ trans('country') | e('js') }}', '{{ trans(labels.subjects) | e('js') }}']];
-            {% for row in fsc.distribution.countries | filter(row => row.iso) %}
-            rows.push(['{{ row.iso | e('js') }}', {{ row.subjects }}]);
-            {% endfor %}
-
-            function drawMap() {
-                const chart = new google.visualization.GeoChart(document.getElementById('regions_div'));
-                chart.draw(google.visualization.arrayToDataTable(rows), {colorAxis: {colors: ['#cfe2ff', '#0d6efd']}});
-            }
-
-            // el mapa necesita que la pestaña sea visible para calcular su tamaño
-            google.charts.load('current', {'packages': ['geochart']});
-            google.charts.setOnLoadCallback(function () {
-                if ($('#tab-distribution').hasClass('active')) {
-                    drawMap();
-                }
-                $('#reportTabs [data-tab="distribution"]').on('shown.bs.tab', drawMap);
-            });
-        });
-    </script>
+    {{ panel.mapScript(fsc.distribution.countries, trans(labels.subjects)) }}
 {% endblock %}

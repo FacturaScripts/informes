@@ -198,6 +198,94 @@
     </div>
 {% endmacro %}
 
+{# Tabla con el reparto por país, provincia o grupo. rows: {name, subjects, share} y, si tiene importes, net #}
+{% macro distribution(title, icon, rows, empty, count) %}
+    {% set withNet = rows and (rows | first).net is defined %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body pb-0">
+            <h2 class="h6 text-primary mb-3">
+                <i class="{{ icon }} me-1" aria-hidden="true"></i>
+                {{ title }}
+            </h2>
+        </div>
+        <div class="table-responsive" style="max-height: 420px;">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="sticky-top">
+                <tr>
+                    <th>{{ trans('name') }}</th>
+                    <th class="text-end">{{ count }}</th>
+                    {% if withNet %}
+                        <th class="text-end">{{ trans('net') }}</th>
+                    {% endif %}
+                    <th style="min-width: 150px; width: 35%;">{{ trans('share-of-total') }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td class="{{ row.name is null ? 'text-muted' }}">{{ row.name ?? empty }}</td>
+                        <td class="text-end">{{ number(row.subjects, 0) }}</td>
+                        {% if withNet %}
+                            <td class="text-end text-nowrap fw-bold">{{ money(row.net) }}</td>
+                        {% endif %}
+                        <td>{{ _self.share(row.share) }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">{{ trans('no-data') }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endmacro %}
+
+{# Tarjeta con el mapa de países. Va en la pestaña 'distribution' y lo dibuja mapScript() #}
+{% macro map(title) %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h6 text-primary mb-3">
+                <i class="fa-solid fa-earth-europe me-1" aria-hidden="true"></i>
+                {{ title }}
+            </h2>
+            <div id="regions_div" style="min-height: 320px;"></div>
+        </div>
+    </div>
+{% endmacro %}
+
+{# JavaScript del mapa de países. rows: {iso, subjects}; count: texto de la cantidad #}
+{% macro mapScript(rows, count) %}
+    <script src="https://www.gstatic.com/charts/loader.js"></script>
+    <script>
+        $(document).ready(function () {
+            // sin conexión a internet no hay mapa
+            if (typeof google === 'undefined') {
+                return;
+            }
+
+            const rows = [['{{ trans('country') | e('js') }}', '{{ count | e('js') }}']];
+            {% for row in rows | filter(row => row.iso) %}
+            rows.push(['{{ row.iso | e('js') }}', {{ row.subjects }}]);
+            {% endfor %}
+
+            function drawMap() {
+                const chart = new google.visualization.GeoChart(document.getElementById('regions_div'));
+                chart.draw(google.visualization.arrayToDataTable(rows), {colorAxis: {colors: ['#cfe2ff', '#0d6efd']}});
+            }
+
+            // el mapa necesita que la pestaña sea visible para calcular su tamaño
+            google.charts.load('current', {'packages': ['geochart']});
+            google.charts.setOnLoadCallback(function () {
+                if ($('#tab-distribution').hasClass('active')) {
+                    drawMap();
+                }
+                $('#reportTabs [data-tab="distribution"]').on('shown.bs.tab', drawMap);
+            });
+        });
+    </script>
+{% endmacro %}
+
 {# JavaScript del filtro y de las pestañas #}
 {% macro script() %}
     <script>

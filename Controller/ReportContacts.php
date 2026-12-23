@@ -19,31 +19,51 @@
 
 namespace FacturaScripts\Plugins\Informes\Controller;
 
-use FacturaScripts\Core\Base\DataBase;
-use FacturaScripts\Core\Template\Controller;
+use FacturaScripts\Core\DataSrc\Paises;
 use FacturaScripts\Core\Plugins;
+use FacturaScripts\Core\Template\Controller;
 use FacturaScripts\Core\Tools;
-use FacturaScripts\Dinamic\Model\Pais;
+use FacturaScripts\Plugins\Informes\Lib\Informes\PeriodReportTrait;
 use FacturaScripts\Plugins\Informes\Model\Report;
-use FacturaScripts\Plugins\Informes\Lib\Informes\ContactsReport;
 
+/**
+ * Panel de contactos: altas del periodo, situación de la base de contactos y distribución geográfica.
+ * Con el plugin CRM añade de qué fuentes vienen los contactos y qué intereses tienen.
+ */
 class ReportContacts extends Controller
 {
+    use PeriodReportTrait;
+
+    /** @var array pestañas del informe */
+    const TABS = [
+        'new' => ['title' => 'new-contacts', 'icon' => 'fa-solid fa-user-plus'],
+        'base' => ['title' => 'contact-base', 'icon' => 'fa-solid fa-address-book'],
+        'distribution' => ['title' => 'distribution', 'icon' => 'fa-solid fa-map-location-dot']
+    ];
+
+    /** @var array datos de todos los contactos, a día de hoy: total y [título => count, share] */
+    public $base = [];
+
+    /** @var Report[] gráficas de barras */
+    public $charts = [];
+
+    /** @var string nombre del país predeterminado */
+    public $companyCountry;
+
+    /** @var array todos los contactos por país y provincia */
+    public $distribution = [];
+
+    /** @var array altas del periodo por interés, solo con el plugin CRM */
+    public $interests = [];
+
+    /** @var bool indica si el plugin CRM está activo */
     public $isEnabledCRM = false;
 
-    public $charts = [];
-    public $totals = [];
-    public $countries = [];
-    public $provinces = [];
-    public $companyCountry = '';
-    public $companyCountryCode = '';
+    /** @var array resumen de las altas del periodo */
+    public $summary = [];
 
-    // extra data for view
-    public $sources_periods = [];
-    public $interests_periods = [];
-    public $comparison = [];
-    public $months_history = [];
-    public $years_history = [];
+    /** @var array altas del periodo por fuente, solo con el plugin CRM */
+    public $sources = [];
 
     public function getPageData(): array
     {
@@ -58,130 +78,232 @@ class ReportContacts extends Controller
     public function run(): void
     {
         parent::run();
+
         $this->isEnabledCRM = Plugins::isEnabled('CRM');
 
-        // cargar datos
-        $this->loadData();
-        $this->totals = ContactsReport::summary();
-        $this->countries = ContactsReport::geoDistribution();
+        $this->loadPeriod();
+        $this->loadActiveTab(array_keys(self::TABS));
 
-        // charts
-        $this->loadNewContactsByMonth();
-        $this->loadNewContactsByYear();
-        $this->loadContactsByProvince();
+        $this->loadSummary();
+        $this->loadBase();
+        $this->loadDistribution();
+        $this->loadCharts();
 
         if ($this->isEnabledCRM) {
-            $this->loadSourcesChart();
-            $this->loadInterestsChart();
-
-            $this->sources_periods = ContactsReport::sourcesAnalysis();
-            $this->interests_periods = ContactsReport::interestsAnalysis();
+            $this->loadSources();
+            $this->loadInterests();
         }
-    
-        $this->comparison = ContactsReport::comparison12vsPrevious12();
-        $this->months_history = ContactsReport::historyByMonths(12);
-        $this->years_history = ContactsReport::historyByYears();
 
         $this->view('ReportContacts.html.twig');
     }
 
-    protected function loadData(): void
+    /**
+     * Agrupa todos los contactos por una expresión SQL. $iso es la expresión con el código ISO del país.
+     */
+    protected function getDistribution(string $name, string $iso, string $joins, string $where = ''): array
     {
-        $this->companyCountryCode = Tools::settings('default', 'codpais', 'ESP');
+        $sql = 'SELECT ' . $name . ' as name, ' . $iso . ' as iso, COUNT(*) as subjects'
+            . ' FROM contactos c' . $joins . $where
+            . ' GROUP BY 1, 2 ORDER BY 3 DESC, 1 ASC';
 
-        $country = new Pais();
-        if ($country->load($this->companyCountryCode)) {
-            $this->companyCountry = $country->nombre;
-        } else {
-            $this->companyCountry = $this->companyCountryCode;
-        }
-    }
+        $rows = $this->db()->select($sql);
+        $total = (float)array_sum(array_column($rows, 'subjects'));
 
-    protected function loadNewContactsByMonth(): void
-    {
-        $report = new Report();
-        $report->type = Report::DEFAULT_TYPE;
-        $report->table = 'contactos';
-        $report->xcolumn = 'fechaalta';
-        $report->ycolumn = 'idcontacto';
-        $report->xoperation = 'MONTHS';
-        $report->yoperation = 'COUNT';
-        $report->addFieldXName('');
-        $report->addCustomFilter('fechaalta', '>=', '{-1 year}');
-        $report->addCustomFilter('fechaalta', '<=', '{today}');
-
-        $this->charts['newByMonths'] = $report;
-    }
-
-    protected function loadNewContactsByYear(): void
-    {
-        $report = new Report();
-        $report->type = Report::TYPE_BAR;
-        $report->table = 'contactos';
-        $report->xcolumn = 'fechaalta';
-        $report->ycolumn = 'idcontacto';
-        $report->xoperation = 'YEAR';
-        $report->yoperation = 'COUNT';
-        $report->addFieldXName('');
-
-        $this->charts['newByYears'] = $report;
-    }
-
-    protected function loadContactsByProvince(): void
-    {
-        $db = new DataBase();
-        $sql = "SELECT COALESCE(NULLIF(c.provincia, ''), '-') AS provincia, COUNT(*) as total
-                FROM contactos c
-                WHERE c.codpais = " . $db->var2str($this->companyCountryCode) . "
-                GROUP BY COALESCE(NULLIF(c.provincia, ''), '-')
-                ORDER BY total DESC;";
-        $this->provinces = $db->select($sql);
-
-        $report = new Report();
-        $report->type = Report::TYPE_TREE_MAP;
-        $report->table = 'contactos c';
-        $report->xcolumn = "COALESCE(NULLIF(c.provincia, ''), '" . Tools::trans('no-data') . "')";
-        $report->ycolumn = 'c.idcontacto';
-        $report->yoperation = 'COUNT';
-
-        Report::activateAdvancedReport(true);
-        $report->addCustomFilter('c.codpais', '=', $this->companyCountryCode);
-
-        $this->charts['contactsByProvince'] = $report;
-    }
-
-    protected function loadSourcesChart(): void
-    {
-        $report = new Report();
-        $report->type = Report::TYPE_DOUGHNUT;
-        $report->table = 'contactos c';
-        $report->xcolumn = "COALESCE(NULLIF(f.nombre, ''), '" . Tools::trans('no-data') . "')";
-        $report->ycolumn = 'c.idcontacto';
-        $report->yoperation = 'COUNT';
-
-        Report::activateAdvancedReport(true);
-        $report->addCustomJoin('LEFT JOIN crm_fuentes2 f ON c.idfuente = f.id');
-
-        $this->charts['sources'] = $report;
-    }
-
-    protected function loadInterestsChart(): void
-    {
-        if (false === (new DataBase())->tableExists('crm_intereses_contactos')) {
-            return;
+        $items = [];
+        foreach ($rows as $row) {
+            $items[] = [
+                'name' => empty($row['name']) ? null : Tools::fixHtml($row['name']),
+                'iso' => $row['iso'],
+                'subjects' => (int)$row['subjects'],
+                'share' => $this->getShare((float)$row['subjects'], $total)
+            ];
         }
 
-        $report = new Report();
-        $report->type = Report::TYPE_DOUGHNUT;
-        $report->table = 'contactos c';
-        $report->xcolumn = "COALESCE(NULLIF(i.nombre, ''), '" . Tools::trans('no-data') . "')";
-        $report->ycolumn = 'c.idcontacto';
-        $report->yoperation = 'COUNT';
+        return $items;
+    }
 
-        Report::activateAdvancedReport(true);
-        $report->addCustomJoin('LEFT JOIN crm_intereses_contactos ic ON ic.idcontacto = c.idcontacto');
-        $report->addCustomJoin('LEFT JOIN crm_intereses i ON ic.idinteres = i.id');
+    /**
+     * Devuelve las altas entre dos fechas y cuántos de esos contactos son clientes, agrupadas por
+     * fuente o interés. La clave vacía son los contactos sin fuente o sin intereses.
+     */
+    protected function getNewContacts(string $from, string $to, string $code, string $name, string $joins): array
+    {
+        $db = $this->db();
+        $sql = 'SELECT ' . $code . ' as code, ' . $name . ' as name, COUNT(DISTINCT c.idcontacto) as num,'
+            . ' COUNT(DISTINCT CASE WHEN c.codcliente IS NOT NULL THEN c.idcontacto ELSE NULL END) as customers'
+            . ' FROM contactos c' . $joins
+            . ' WHERE c.fechaalta >= ' . $db->var2str($from)
+            . ' AND c.fechaalta <= ' . $db->var2str($to)
+            . ' GROUP BY 1, 2';
 
-        $this->charts['interests'] = $report;
+        $items = [];
+        foreach ($db->select($sql) as $row) {
+            $items[$row['code'] ?? ''] = [
+                'name' => empty($row['name']) ? null : Tools::fixHtml($row['name']),
+                'count' => (int)$row['num'],
+                'customers' => (int)$row['customers']
+            ];
+        }
+
+        return $items;
+    }
+
+    /**
+     * Compara las altas del periodo por fuente o interés con las del año anterior, de mayor a menor.
+     */
+    protected function getOrigins(string $code, string $name, string $joins): array
+    {
+        $current = $this->getNewContacts($this->datefrom, $this->dateto, $code, $name, $joins);
+        $previous = $this->getNewContacts(
+            $this->previousYear($this->datefrom),
+            $this->previousYear($this->dateto),
+            $code,
+            $name,
+            $joins
+        );
+
+        $items = [];
+        foreach ($current + $previous as $key => $row) {
+            $count = $current[$key]['count'] ?? 0;
+            $customers = $current[$key]['customers'] ?? 0;
+            $items[] = [
+                'name' => $row['name'],
+                'count' => $count,
+                'share' => $this->getShare($count, $this->summary['count']),
+                'customers' => $customers,
+                'customersShare' => $this->getShare($customers, $count),
+                'previous' => $previous[$key]['count'] ?? 0,
+                'variation' => $this->getVariation($count, $previous[$key]['count'] ?? 0)
+            ];
+        }
+
+        usort($items, function (array $a, array $b) {
+            return [$b['count'], $b['previous'], $a['name']] <=> [$a['count'], $a['previous'], $b['name']];
+        });
+
+        return $items;
+    }
+
+    /**
+     * Cuenta los contactos que cumplen cada condición. Devuelve [total, [clave => count, share]].
+     */
+    protected function getStats(array $conditions, string $where = ''): array
+    {
+        $sql = 'SELECT COUNT(*) as total';
+        foreach ($conditions as $key => $condition) {
+            $sql .= ', SUM(CASE WHEN ' . $condition . ' THEN 1 ELSE 0 END) as ' . $key;
+        }
+
+        $row = $this->db()->select($sql . ' FROM contactos c' . $where)[0] ?? [];
+        $total = (int)($row['total'] ?? 0);
+
+        $stats = [];
+        foreach (array_keys($conditions) as $key) {
+            $count = (int)($row[$key] ?? 0);
+            $stats[$key] = ['count' => $count, 'share' => $this->getShare($count, $total)];
+        }
+
+        return [$total, $stats];
+    }
+
+    protected function loadBase(): void
+    {
+        $true = $this->db()->var2str(true);
+        $conditions = [
+            'customers' => 'c.codcliente IS NOT NULL',
+            'suppliers' => 'c.codproveedor IS NOT NULL',
+            'email' => "NULLIF(c.email, '') IS NOT NULL",
+            'phone' => "(NULLIF(c.telefono1, '') IS NOT NULL OR NULLIF(c.telefono2, '') IS NOT NULL)",
+            'verified' => 'c.verificado = ' . $true,
+            'marketing' => 'c.admitemarketing = ' . $true
+        ];
+        if ($this->isEnabledCRM) {
+            $conditions['source'] = 'c.idfuente IS NOT NULL';
+            $conditions['interests'] = 'EXISTS (SELECT 1 FROM crm_intereses_contactos ic WHERE ic.idcontacto = c.idcontacto)';
+        }
+
+        [$total, $stats] = $this->getStats($conditions);
+        $this->base = ['total' => $total, 'stats' => $stats];
+    }
+
+    protected function loadCharts(): void
+    {
+        foreach (['byMonth' => 'MONTHS', 'byYear' => 'YEAR'] as $key => $operation) {
+            $report = new Report();
+            $report->name = Tools::trans('contacts');
+            $report->type = Report::TYPE_BAR;
+            $report->table = 'contactos';
+            $report->xcolumn = 'fechaalta';
+            $report->ycolumn = 'idcontacto';
+            $report->xoperation = $operation;
+            $report->yoperation = 'COUNT';
+            $this->charts[$key] = $report;
+        }
+
+        // por meses, solo el periodo elegido
+        $this->charts['byMonth']->addCustomFilter('fechaalta', '>=', $this->datefrom);
+        $this->charts['byMonth']->addCustomFilter('fechaalta', '<=', $this->dateto);
+    }
+
+    /**
+     * Los contactos no pertenecen a una empresa: las provincias son las del país predeterminado.
+     */
+    protected function loadDistribution(): void
+    {
+        $code = Tools::settings('default', 'codpais', 'ESP');
+        $this->companyCountry = Paises::get($code)->nombre ?: $code;
+
+        $this->distribution = [
+            'countries' => $this->getDistribution(
+                "COALESCE(p.nombre, NULLIF(c.codpais, ''))",
+                'p.codiso',
+                ' LEFT JOIN paises p ON p.codpais = c.codpais'
+            ),
+            'provinces' => $this->getDistribution(
+                "NULLIF(c.provincia, '')",
+                'NULL',
+                '',
+                ' WHERE c.codpais = ' . $this->db()->var2str($code)
+            )
+        ];
+    }
+
+    protected function loadInterests(): void
+    {
+        $this->interests = $this->getOrigins(
+            'i.id',
+            'i.nombre',
+            ' LEFT JOIN crm_intereses_contactos ic ON ic.idcontacto = c.idcontacto'
+            . ' LEFT JOIN crm_intereses i ON i.id = ic.idinteres'
+        );
+    }
+
+    protected function loadSources(): void
+    {
+        $this->sources = $this->getOrigins('f.id', 'f.nombre', ' LEFT JOIN crm_fuentes2 f ON f.id = c.idfuente');
+    }
+
+    protected function loadSummary(): void
+    {
+        $db = $this->db();
+        $where = fn(string $from, string $to): string => ' WHERE c.fechaalta >= ' . $db->var2str($from)
+            . ' AND c.fechaalta <= ' . $db->var2str($to);
+
+        [$count, $stats] = $this->getStats([
+            'customers' => 'c.codcliente IS NOT NULL',
+            'marketing' => 'c.admitemarketing = ' . $db->var2str(true),
+            'verified' => 'c.verificado = ' . $db->var2str(true)
+        ], $where($this->datefrom, $this->dateto));
+
+        [$previous] = $this->getStats(
+            [],
+            $where($this->previousYear($this->datefrom), $this->previousYear($this->dateto))
+        );
+
+        $this->summary = $stats + [
+            'count' => $count,
+            'previous' => $previous,
+            'variation' => $this->getVariation($count, $previous)
+        ];
     }
 }

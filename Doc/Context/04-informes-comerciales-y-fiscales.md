@@ -13,7 +13,7 @@ Un controlador por informe, casi todos de solo lectura. Cuelgan del menú `repor
 | `ReportBreakdown` | Desglose de compras y ventas por documento, producto, familia, cliente... | El más grande (~1100 líneas). Filtra por variante o familia con subconsultas `IN` para no multiplicar el neto (`1cf2c8f`) |
 | `ReportProducto` + `Model/Join/*Producto` | Ventas y compras por producto y almacén | Neto de línea con los descuentos globales `dtopor1/2` (`60d8338`) |
 | `ReportTransport` | Documentos por agencia de transporte | Creado en 2022 (`a77fe14`) |
-| `ReportCustomers`, `ReportSuppliers`, `ReportAgents`, `ReportContacts` | Paneles con gráficos ApexCharts hechos con `Report` en modo avanzado | Empresa obligatoria (`de4d818`, `5b3a045`). Agentes filtra por periodo y muestra una tabla con neto, documentos y variación frente a las mismas fechas del año anterior (SQL propio); los documentos sin agente van aparte y no suman. Añade comisiones y liquidaciones si está el plugin Comisiones; clientes y proveedores siguen el mismo diseño y añaden deuda, distribución y cartera; contactos usa CRM si está activo |
+| `ReportCustomers`, `ReportSuppliers`, `ReportAgents`, `ReportContacts` | Paneles con gráficos ApexCharts hechos con `Report` en modo avanzado | Empresa obligatoria (`de4d818`, `5b3a045`), salvo en contactos. Agentes filtra por periodo y muestra una tabla con neto, documentos y variación frente a las mismas fechas del año anterior (SQL propio); los documentos sin agente van aparte y no suman. Añade comisiones y liquidaciones si está el plugin Comisiones; clientes y proveedores siguen el mismo diseño y añaden deuda, distribución y cartera; contactos cuenta altas y usa CRM si está activo |
 
 ### Impuestos: regímenes especiales
 
@@ -26,12 +26,14 @@ Un controlador por informe, casi todos de solo lectura. Cuelgan del menú `repor
 
 ### Paneles por periodo
 
-`ReportAgents`, `ReportCustomers` y `ReportSuppliers` comparten `Lib/Informes/PeriodReportTrait.php` (empresa, fechas, comparación con el año anterior y `buildRanking()`) y `View/Macro/PeriodReport.html.twig` (filtro, pestañas, indicadores, tabla y gráficas). Un panel nuevo de este tipo debe reutilizarlos.
+Los cuatro paneles comparten `Lib/Informes/PeriodReportTrait.php` (empresa, fechas, comparación con el año anterior y `buildRanking()`) y `View/Macro/PeriodReport.html.twig` (filtro, pestañas, indicadores, tabla y gráficas). Un panel nuevo de este tipo debe reutilizarlos.
 
 Clientes y proveedores son el mismo panel: `Lib/Informes/SubjectReportTrait.php` hace las consultas y `View/Master/SubjectReport.html.twig` las pinta. Cada controlador solo indica sus tablas (`$subject`) y cada vista, sus textos.
 
 - La deuda (`loadDebts()`) es el total de las facturas sin pagar menos los recibos pagados, igual que `CustomerRiskTools::getInvoicesRisk()` del core; antes no se descontaban los pagos parciales.
 - El país y la provincia de las compras salen del contacto del proveedor: `facturasprov` no tiene esas columnas en 2026.1, la versión mínima (se añadieron al core el 30-06-2026).
+
+`ReportContacts` reutiliza el periodo, las macros y el mapa, pero no el ranking por importes: cuenta altas. No filtra por empresa porque `contactos` no la tiene. Las consultas de fuentes e intereses solo se ejecutan con el plugin CRM activo.
 
 ## Por qué
 
@@ -42,4 +44,4 @@ Clientes y proveedores son el mismo panel: `Lib/Informes/SubjectReportTrait.php`
 
 - Un cambio en el cálculo de impuestos del core (`CalculatorModSpain`) obliga a revisar `ReportTaxes` y `Test/main/ReportTaxesTest.php`.
 - En SQL propio, usar `$db->var2str(false)` para los booleanos (en PostgreSQL `suplido = 0` falla: `60d8338`, `11a5bc4`) y `castInteger()` para ordenar números guardados como texto.
-- Sin tests: `ReportBreakdown`, `ReportContacts`, `ReportTransport`, `ReportProducto` y los gráficos. Con tests: agentes, clientes, proveedores, impuestos, tesorería, libros, resultados, balances y modelos.
+- Sin tests: `ReportBreakdown`, `ReportTransport`, `ReportProducto` y los gráficos. Con tests: agentes, clientes, proveedores, contactos (sin la parte de CRM), impuestos, tesorería, libros, resultados, balances y modelos.

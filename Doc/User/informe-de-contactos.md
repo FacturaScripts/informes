@@ -1,4 +1,4 @@
-El informe de contactos es un panel de solo lectura sobre todos los contactos del programa: cuántos hay, cuántos son nuevos, de qué país y provincia son y cómo han crecido. Si tienes instalado el plugin CRM, añade además las fuentes y los intereses.
+El informe de contactos es un panel de solo lectura sobre los contactos del programa: cuántos son nuevos y cómo va respecto al año anterior, qué datos les faltan y dónde están. Si tienes instalado el plugin CRM, añade de qué fuentes vienen y qué intereses tienen. Necesita el [plugin Informes](https://facturascripts.com/plugins/informes).
 
 ## 📋 Dónde está el informe
 
@@ -6,36 +6,37 @@ Ve al **menú Informes** (1) → **CRM** (2) → **Contactos** (3).
 
 ![Menú Informes, submenú CRM y opción Contactos](../Assets/informe-de-contactos/01-menu-contactos.png)
 
-## ✅ Los indicadores
+## ✅ Elegir el periodo
 
-En la parte superior hay seis tarjetas:
+Arriba a la derecha eliges las fechas **Desde** y **Hasta** y pulsas **Filtrar**. También tienes los botones **Este mes**, **Este año** y **El año pasado**. Al entrar se muestra desde el 1 de enero hasta hoy. No hay selector de empresa: los contactos son comunes a todas.
 
-1. **Total**: todos los contactos.
-2. **Verificado**: contactos verificados, con su porcentaje.
-3. **Permiso de marketing**: contactos que admiten marketing, con su porcentaje.
-4. **Nuevos 30 días**: contactos dados de alta en los últimos 30 días.
-5. **Sin fuente**: contactos sin fuente asignada, con su porcentaje.
-6. **Sin intereses**: contactos sin ningún interés, con su porcentaje.
+El informe tiene tres pestañas: **Nuevos contactos**, **Base de contactos** y **Distribución**. Las fechas solo afectan a la primera; las otras dos muestran todos los contactos a día de hoy.
 
-![Indicadores del informe de contactos](../Assets/informe-de-contactos/02-indicadores.png)
+## 📈 Nuevos contactos
 
-⚠️ **Sin fuente** y **Sin intereses** dependen de las tablas de fuentes e intereses del CRM: si no existen, las dos tarjetas muestran 0. **Sin fuente** cuenta también los contactos cuya fuente tiene el nombre vacío.
+Cuenta los contactos por su fecha de alta:
 
-## 📈 Evolución
+- **Indicadores**: los nuevos contactos y su variación frente a las mismas fechas del año anterior, y cuántos de ellos son clientes, tienen permiso de marketing o están verificados.
+- **Nuevos contactos por mes**, del periodo elegido, y **por año**, con todos los años.
 
-Debajo de los indicadores hay dos gráficos: **Contactos nuevos / mes** (últimos 12 meses) y **Contactos nuevos / año**.
+⚠️ Al crear un cliente o un proveedor, el programa crea también su contacto, así que esos contactos cuentan aquí.
 
-## 🌍 Geografía
+### 🧲 Fuentes e intereses (solo con CRM)
 
-**Contactos por país** muestra un mapa y una tabla con el total y el porcentaje de cada país. **Contactos por provincia** es un gráfico de árbol con su tabla, solo para el país predeterminado del programa, y el porcentaje se calcula sobre los contactos de ese país. Los contactos sin dato aparecen con un guion (-) en las tablas y como «Sin datos» en el gráfico de árbol. Las tablas están plegadas: pulsa el botón **País (N)** o **Provincia (N)** (con el número de filas) para desplegarlas.
+Con el plugin CRM activo aparecen dos tablas más: **Nuevos contactos por fuente** y **por interés**. Cada fila muestra los contactos del periodo, el porcentaje del total, cuántos son clientes y la variación frente al año anterior. Así ves qué fuentes te traen contactos y cuáles acaban en clientes.
 
-![Contactos por país y por provincia](../Assets/informe-de-contactos/03-geografia.png)
+Un contacto con varios intereses cuenta en cada uno, por lo que los porcentajes de esa tabla pueden sumar más del 100 %. Los que no tienen ninguno aparecen como **Sin fuente** o **Sin intereses**.
 
-⚠️ El mapa de países se dibuja con un servicio externo, así que necesita conexión a internet.
+## 📇 Base de contactos
 
-## 🧲 Fuentes e intereses (solo con CRM)
+- **Indicadores**: el total de contactos y cuántos son clientes, son proveedores o tienen permiso de marketing. Un contacto puede ser cliente y proveedor a la vez.
+- **Datos completos**: cuántos contactos tienen email, teléfono, permiso de marketing y están verificados, y a cuántos les falta cada dato. Con el plugin CRM se añaden la fuente y los intereses.
 
-Con el plugin CRM activo aparecen también los gráficos **Fuentes** e **Intereses**, con los contactos agrupados por fuente y por interés, y su desglose de los últimos 30, 90 y 365 días. Ese desglose cuenta los contactos por su fecha de alta.
+## 🌍 Distribución
+
+Muestra los contactos por **país** y por **provincia**, con su porcentaje. Las provincias son solo las del país predeterminado del programa, y su porcentaje se calcula sobre los contactos de ese país. Lo que no se puede situar aparece como **Sin datos**.
+
+⚠️ El mapa de países se dibuja con un servicio externo de mapas, así que necesita conexión a internet para verse.
 
 ## Ver también
 
