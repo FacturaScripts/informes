@@ -117,7 +117,7 @@ final class ReportAgentsTest extends TestCase
 
         $report = $this->getReport(['datefrom' => '2019-01-01', 'dateto' => '2019-06-30']);
         $ranking = $report->ranking('presupuestoscli');
-        $agents = $ranking['agents'];
+        $agents = $ranking['items'];
 
         // ordenados por neto, con los agentes que solo vendieron el año anterior al final
         $this->assertSame(
@@ -151,7 +151,7 @@ final class ReportAgentsTest extends TestCase
         $this->assertEqualsWithDelta(400.0, array_sum(array_column(reset($sources), 'ycol')), 0.001);
         $this->assertStringContainsString(
             Tools::settings('default', 'decimal_separator'),
-            $chart->getChart()->render(['money' => true])
+            $chart->getChart()->render(['format' => 'money'])
         );
     }
 
@@ -200,7 +200,7 @@ final class ReportAgentsTest extends TestCase
 
             public function monthChart(string $table): Report
             {
-                return $this->newReport($table, 'neto', 'MONTHS', 'net');
+                return $this->newReport($table, 'neto', 'MONTHS', 'net', 'codagente');
             }
 
             public function previous(string $date): string

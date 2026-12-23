@@ -1,0 +1,293 @@
+{#
+* Copyright (C) 2026 Carlos García Gómez <carlos@facturascripts.com>
+#}
+
+{# Panel común de clientes y proveedores (SubjectReportTrait). La plantilla que lo extiende define 'labels'
+   con las claves de traducción, 'url' con la ficha y 'neutral' si un aumento no es bueno ni malo #}
+
+{% extends "Master/MenuBgTemplate.html.twig" %}
+{% import "Macro/PeriodReport.html.twig" as panel %}
+
+{# Tabla con las ventas del periodo por país, provincia o grupo #}
+{% macro distribution(title, icon, rows, empty, count) %}
+    {% import "Macro/PeriodReport.html.twig" as panel %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body pb-0">
+            <h2 class="h6 text-primary mb-3">
+                <i class="{{ icon }} me-1" aria-hidden="true"></i>
+                {{ title }}
+            </h2>
+        </div>
+        <div class="table-responsive" style="max-height: 420px;">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="sticky-top">
+                <tr>
+                    <th>{{ trans('name') }}</th>
+                    <th class="text-end">{{ count }}</th>
+                    <th class="text-end">{{ trans('net') }}</th>
+                    <th style="min-width: 150px; width: 35%;">{{ trans('share-of-total') }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td class="{{ row.name is null ? 'text-muted' }}">{{ row.name ?? empty }}</td>
+                        <td class="text-end">{{ number(row.subjects, 0) }}</td>
+                        <td class="text-end text-nowrap fw-bold">{{ money(row.net) }}</td>
+                        <td>{{ panel.share(row.share) }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">{{ trans('no-data') }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endmacro %}
+
+{% block body %}
+    <script src="{{ asset('Plugins/Informes/node_modules/apexcharts/dist/apexcharts.min.js') }}"></script>
+    <div class="container-fluid">
+        {{ panel.header(fsc, trans(labels.report)) }}
+
+        {% set tabs = {} %}
+        {% for key, tab in constant('TABS', fsc) %}
+            {% set tabs = tabs | merge({(key): {'title': trans(tab.title), 'icon': tab.icon}}) %}
+        {% endfor %}
+        {{ panel.tabs(tabs, fsc.activeTab) }}
+
+        <div class="tab-content">
+            {# === IMPORTES DEL PERIODO === #}
+            {% set ranking = fsc.ranking %}
+            {% set top = ranking.items | first %}
+            {% set hasTop = top and top.net > 0 %}
+            <div class="tab-pane fade {{ fsc.activeTab == 'ranking' ? 'show active' }}" id="tab-ranking" role="tabpanel">
+                <p class="text-muted small">{{ trans(labels.help) }}</p>
+                <div class="row">
+                    {{ panel.kpi(trans(labels.net), money(ranking.total.net), 'fa-solid fa-coins', 'primary', panel.variation(ranking.total.variation, neutral)) }}
+                    {{ panel.kpi(trans(labels.withInvoices), number(ranking.subjects, 0), 'fa-solid fa-user-check', 'success', panel.variation(ranking.subjectsVariation, neutral)) }}
+                    {{ panel.kpi(trans(labels.average), money(ranking.subjects > 0 ? ranking.total.net / ranking.subjects : 0), 'fa-solid fa-scale-balanced', 'secondary', '') }}
+                    {{ panel.kpi(trans(labels.top), hasTop ? top.name : '-', 'fa-solid fa-trophy', 'warning',
+                        hasTop ? money(top.net) ~ ' (' ~ number(top.share, 1) ~ ' %)' : '') }}
+                </div>
+
+                {{ panel.ranking(ranking, {
+                    'title': trans(labels.ranking),
+                    'name': trans(labels.subject),
+                    'count': trans('invoices'),
+                    'url': url,
+                    'empty': trans('no-invoices-in-period'),
+                    'neutral': neutral
+                }) }}
+
+                {% if fsc.lost.count > 0 %}
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-body pb-0">
+                            <h2 class="h6 text-primary mb-1">
+                                <i class="fa-solid fa-user-clock me-1" aria-hidden="true"></i>
+                                {{ trans(labels.lost) }} ({{ number(fsc.lost.count, 0) }})
+                            </h2>
+                            <p class="small text-muted mb-3">{{ trans(labels.lostHelp) }}</p>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    <th>{{ trans(labels.subject) }}</th>
+                                    <th class="text-end">{{ trans('invoices') }}</th>
+                                    <th class="text-end">{{ trans('same-dates-last-year') }}</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for code, item in fsc.lost.items %}
+                                    <tr>
+                                        <td><a href="{{ url }}{{ code | url_encode }}">{{ item.name }}</a></td>
+                                        <td class="text-end">{{ number(item.count, 0) }}</td>
+                                        <td class="text-end text-nowrap fw-bold">{{ money(item.net) }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="2">{{ trans('total') }}</td>
+                                    <td class="text-end text-nowrap">{{ money(fsc.lost.net) }}</td>
+                                </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div class="row">
+                    <div class="col-xl-7">
+                        {{ panel.chart(trans('net-by-month'), 'fa-solid fa-chart-column', fsc.charts.netByMonth) }}
+                    </div>
+                    <div class="col-xl-5">
+                        {{ panel.chart(trans('net-by-year'), 'fa-solid fa-calendar', fsc.charts.netByYear) }}
+                    </div>
+                </div>
+            </div>
+
+            {# === DEUDA === #}
+            {% set debt = fsc.debts.total %}
+            <div class="tab-pane fade {{ fsc.activeTab == 'debts' ? 'show active' }}" id="tab-debts" role="tabpanel">
+                <p class="text-muted small">{{ trans(labels.debtsHelp) }}</p>
+                <div class="row">
+                    {{ panel.kpi(trans(labels.pending), money(debt.pending), 'fa-solid fa-hourglass-half', 'primary', '') }}
+                    {{ panel.kpi(trans('overdue-debt'), money(debt.overdue), 'fa-solid fa-triangle-exclamation', 'danger',
+                        number(debt.overdueShare, 1) ~ ' %') }}
+                    {{ panel.kpi(trans('with-debt'), number(debt.subjects, 0), 'fa-solid fa-users', 'secondary', '') }}
+                    {{ panel.kpi(trans('with-overdue-debt'), number(debt.subjectsOverdue, 0), 'fa-solid fa-user-clock', 'warning', '') }}
+                </div>
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body pb-0">
+                        <h2 class="h6 text-primary mb-3">
+                            <i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>
+                            {{ trans(labels.debts) }}
+                        </h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th class="text-end">#</th>
+                                <th>{{ trans(labels.subject) }}</th>
+                                <th class="text-end">{{ trans('debt') }}</th>
+                                <th style="min-width: 180px; width: 25%;">{{ trans('share-of-total') }}</th>
+                                <th class="text-end">{{ trans('invoices') }}</th>
+                                <th class="text-end">{{ trans('overdue-debt') }}</th>
+                                <th class="text-end">{{ trans('oldest-expiration') }}</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for item in fsc.debts.items %}
+                                <tr>
+                                    <td class="text-end text-muted">{{ loop.index }}</td>
+                                    <td><a href="{{ url }}{{ item.code | url_encode }}">{{ item.name }}</a></td>
+                                    <td class="text-end text-nowrap fw-bold">{{ money(item.pending) }}</td>
+                                    <td>{{ panel.share(item.share) }}</td>
+                                    <td class="text-end">{{ number(item.count, 0) }}</td>
+                                    <td class="text-end text-nowrap {{ item.overdue > 0 ? 'text-danger' : 'text-muted' }}">{{ money(item.overdue) }}</td>
+                                    <td class="text-end text-nowrap">{{ item.oldest ? item.oldest | date('d-m-Y') : '-' }}</td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">{{ trans('no-data') }}</td>
+                                </tr>
+                            {% endfor %}
+                            {% if fsc.debts.rest.items > 0 %}
+                                <tr class="text-muted">
+                                    <td></td>
+                                    <td>{{ trans('others') }} ({{ number(fsc.debts.rest.items, 0) }})</td>
+                                    <td class="text-end text-nowrap">{{ money(fsc.debts.rest.pending) }}</td>
+                                    <td>{{ panel.share(fsc.debts.rest.share, 'secondary') }}</td>
+                                    <td class="text-end">{{ number(fsc.debts.rest.count, 0) }}</td>
+                                    <td class="text-end text-nowrap">{{ money(fsc.debts.rest.overdue) }}</td>
+                                    <td></td>
+                                </tr>
+                            {% endif %}
+                            </tbody>
+                            {% if fsc.debts.items %}
+                                <tfoot>
+                                <tr class="fw-bold">
+                                    <td></td>
+                                    <td>{{ trans('total') }}</td>
+                                    <td class="text-end text-nowrap">{{ money(debt.pending) }}</td>
+                                    <td></td>
+                                    <td class="text-end">{{ number(debt.count, 0) }}</td>
+                                    <td class="text-end text-nowrap">{{ money(debt.overdue) }}</td>
+                                    <td></td>
+                                </tr>
+                                </tfoot>
+                            {% endif %}
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            {# === DISTRIBUCIÓN === #}
+            <div class="tab-pane fade {{ fsc.activeTab == 'distribution' ? 'show active' }}" id="tab-distribution" role="tabpanel">
+                <p class="text-muted small">{{ trans(labels.help) }}</p>
+                <div class="row">
+                    <div class="col-xl-6">
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-body">
+                                <h2 class="h6 text-primary mb-3">
+                                    <i class="fa-solid fa-earth-europe me-1" aria-hidden="true"></i>
+                                    {{ trans(labels.map) }}
+                                </h2>
+                                <div id="regions_div" style="min-height: 320px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-6">
+                        {{ _self.distribution(trans(labels.countries), 'fa-solid fa-flag', fsc.distribution.countries, trans('no-data'), trans(labels.subjects)) }}
+                    </div>
+                    <div class="col-xl-6">
+                        {{ _self.distribution(trans(labels.provinces) ~ ' (' ~ fsc.companyCountry ~ ')', 'fa-solid fa-map-pin', fsc.distribution.provinces, trans('no-data'), trans(labels.subjects)) }}
+                    </div>
+                    {% if fsc.distribution.groups is defined %}
+                        <div class="col-xl-6">
+                            {{ _self.distribution(trans('sales-by-customer-group'), 'fa-solid fa-layer-group', fsc.distribution.groups, trans('customers-without-group'), trans(labels.subjects)) }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# === CARTERA === #}
+            <div class="tab-pane fade {{ fsc.activeTab == 'portfolio' ? 'show active' }}" id="tab-portfolio" role="tabpanel">
+                <p class="text-muted small">{{ trans(labels.portfolioHelp) }}</p>
+                <div class="row">
+                    {{ panel.kpi(trans('total'), number(fsc.portfolio.total, 0), 'fa-solid fa-users', 'primary', '') }}
+                    {{ panel.kpi(trans(labels.active) ~ ' (' ~ trans('last-12-months') | lower ~ ')', number(fsc.portfolio.active, 0), 'fa-solid fa-user-check', 'success', '') }}
+                    {{ panel.kpi(trans('new-30-days'), number(fsc.portfolio.new, 0), 'fa-solid fa-user-plus', 'info', '') }}
+                    {{ panel.kpi(trans(labels.inactive), number(fsc.portfolio.inactive, 0), 'fa-solid fa-user-slash', 'secondary', '') }}
+                </div>
+                {{ panel.chart(trans(labels.new) ~ ' (' ~ trans('last-12-months') | lower ~ ')', 'fa-solid fa-user-plus', fsc.charts.newByMonth, 'integer') }}
+                <div class="row">
+                    <div class="col-xl-6">
+                        {{ panel.chart(trans(labels.newByYear), 'fa-solid fa-calendar', fsc.charts.newByYear, 'integer') }}
+                    </div>
+                    <div class="col-xl-6">
+                        {{ panel.chart(trans(labels.activeByYear), 'fa-solid fa-user-check', fsc.charts.activeByYear, 'integer') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {{ panel.script() }}
+    <script src="https://www.gstatic.com/charts/loader.js"></script>
+    <script>
+        $(document).ready(function () {
+            // sin conexión a internet no hay mapa
+            if (typeof google === 'undefined') {
+                return;
+            }
+
+            const rows = [['{{ trans('country') | e('js') }}', '{{ trans(labels.subjects) | e('js') }}']];
+            {% for row in fsc.distribution.countries | filter(row => row.iso) %}
+            rows.push(['{{ row.iso | e('js') }}', {{ row.subjects }}]);
+            {% endfor %}
+
+            function drawMap() {
+                const chart = new google.visualization.GeoChart(document.getElementById('regions_div'));
+                chart.draw(google.visualization.arrayToDataTable(rows), {colorAxis: {colors: ['#cfe2ff', '#0d6efd']}});
+            }
+
+            // el mapa necesita que la pestaña sea visible para calcular su tamaño
+            google.charts.load('current', {'packages': ['geochart']});
+            google.charts.setOnLoadCallback(function () {
+                if ($('#tab-distribution').hasClass('active')) {
+                    drawMap();
+                }
+                $('#reportTabs [data-tab="distribution"]').on('shown.bs.tab', drawMap);
+            });
+        });
+    </script>
+{% endblock %}

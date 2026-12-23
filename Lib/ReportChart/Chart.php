@@ -105,13 +105,14 @@ abstract class Chart
     }
 
     /**
-     * Devuelve una función JavaScript que formatea importes igual que Tools::money().
+     * Devuelve una función JavaScript que formatea valores igual que Tools::money(), o que
+     * Tools::number() si no son importes.
      */
-    protected function getMoneyFormatter(?int $decimals = null): string
+    protected function getValueFormatter(bool $money, ?int $decimals = null): string
     {
         $flags = JSON_HEX_TAG | JSON_HEX_AMP;
-        $symbol = Divisas::get(Tools::settings('default', 'coddivisa', ''))->simbolo;
-        $right = Tools::settings('default', 'currency_position', 'right') === 'right';
+        $symbol = $money ? Divisas::get(Tools::settings('default', 'coddivisa', ''))->simbolo : '';
+        $right = !$money || Tools::settings('default', 'currency_position', 'right') === 'right';
         $thousands = Tools::settings('default', 'thousands_separator', ' ');
         $decimal = Tools::settings('default', 'decimal_separator', '.');
 
@@ -121,7 +122,7 @@ abstract class Chart
             . '  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, function () { return ' . json_encode($thousands, $flags) . '; });'
             . '  return ' . json_encode($right ? '' : $symbol . ' ', $flags)
             . ' + (value < 0 ? "-" : "") + parts.join(' . json_encode($decimal, $flags) . ')'
-            . ' + ' . json_encode($right ? ' ' . $symbol : '', $flags) . ';'
+            . ' + ' . json_encode($money && $right ? ' ' . $symbol : '', $flags) . ';'
             . '}';
     }
 

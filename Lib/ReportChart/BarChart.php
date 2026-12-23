@@ -27,8 +27,8 @@ namespace FacturaScripts\Plugins\Informes\Lib\ReportChart;
 class BarChart extends AreaChart
 {
     /**
-     * Opciones: height, horizontal, colors, title (por defecto, el nombre del informe)
-     * y money (true para mostrar los valores como importes, también sobre las barras).
+     * Opciones: height, horizontal, colors, title (por defecto, el nombre del informe) y format,
+     * que muestra los valores también sobre las barras: 'money' (importes) o 'integer' (cantidades).
      */
     public function render(array $dataChart = []): string
     {
@@ -44,7 +44,8 @@ class BarChart extends AreaChart
         $colors = !empty($dataChart['colors']) && is_array($dataChart['colors']) ? $dataChart['colors'] : null;
 
         $title = $dataChart['title'] ?? $this->report->name;
-        $money = !empty($dataChart['money']);
+        $format = $dataChart['format'] ?? '';
+        $money = $format === 'money';
 
         $series = [];
         foreach ($data['datasets'] as $dataset) {
@@ -73,9 +74,9 @@ class BarChart extends AreaChart
             . '    }'
             . '  },'
             . '  dataLabels: {'
-            . '    enabled: ' . ($money ? 'true' : 'false') . ','
-            . ($money ? '    formatter: ' . $this->getMoneyFormatter(0) . ',' : '')
-            . '    offsetY: ' . ($money && !$horizontal ? '-20' : '0') . ','
+            . '    enabled: ' . ($format ? 'true' : 'false') . ','
+            . ($format ? '    formatter: ' . $this->getValueFormatter($money, 0) . ',' : '')
+            . '    offsetY: ' . ($format && !$horizontal ? '-20' : '0') . ','
             . '    style: {'
             . '      fontSize: "12px",'
             . '      colors: ["#304758"]'
@@ -115,10 +116,10 @@ class BarChart extends AreaChart
             . '    },'
             . '    labels: {'
             . '      show: true'
-            . ($money && !$horizontal ? ', formatter: ' . $this->getMoneyFormatter(0) : '')
+            . ($format && !$horizontal ? ', formatter: ' . $this->getValueFormatter($money, 0) : '')
             . '    }'
             . '  },'
-            . ($money ? '  tooltip: { y: { formatter: ' . $this->getMoneyFormatter() . ' } },' : '')
+            . ($format ? '  tooltip: { y: { formatter: ' . $this->getValueFormatter($money, $money ? null : 0) . ' } },' : '')
             . '  title: {'
             . '    text: "' . $title . '",'
             . '    floating: false,'

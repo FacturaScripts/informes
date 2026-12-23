@@ -1,0 +1,229 @@
+{#
+* Copyright (C) 2026 Carlos García Gómez <carlos@facturascripts.com>
+#}
+
+{# Piezas comunes de los paneles que usan PeriodReportTrait #}
+
+{# Tarjeta con un indicador #}
+{% macro kpi(title, value, icon, color, detail) %}
+    <div class="col-xl-3 col-sm-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="flex-grow-1 text-break">
+                    <div class="small text-muted mb-1">{{ title }}</div>
+                    <div class="h4 mb-0">{{ value }}</div>
+                    <div class="small mt-1">{{ detail }}</div>
+                </div>
+                <i class="{{ icon }} fa-2x text-{{ color }} ms-3" aria-hidden="true"></i>
+            </div>
+        </div>
+    </div>
+{% endmacro %}
+
+{# Variación respecto al año anterior. neutral: sin verde ni rojo #}
+{% macro variation(value, neutral = false) %}
+    {%- if value is null -%}
+        <span class="text-muted">-</span>
+    {%- else -%}
+        <span class="text-nowrap {{ neutral ? '' : (value > 0 ? 'text-success' : (value < 0 ? 'text-danger' : 'text-muted')) }}">
+            {%- if value != 0 %}<i class="fa-solid fa-arrow-{{ value > 0 ? 'up' : 'down' }} me-1" aria-hidden="true"></i>{% endif -%}
+            {{ value > 0 ? '+' }}{{ number(value, 1) }} %
+        </span>
+    {%- endif -%}
+{% endmacro %}
+
+{# Tarjeta con una gráfica de barras. format: money o integer #}
+{% macro chart(title, icon, report, format = 'money') %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h6 text-primary mb-3">
+                <i class="{{ icon }} me-1" aria-hidden="true"></i>
+                {{ title }}
+            </h2>
+            {{ report.getChart().render({'height': 300, 'format': format, 'title': ''}) | raw }}
+        </div>
+    </div>
+{% endmacro %}
+
+{# Celda con una barra y su porcentaje #}
+{% macro share(value, color = 'primary') %}
+    <div class="d-flex align-items-center">
+        <div class="progress flex-grow-1 me-2" style="height: 10px;" aria-hidden="true">
+            <div class="progress-bar bg-{{ color }}" style="width: {{ max(0, min(100, value)) }}%"></div>
+        </div>
+        <span class="small text-end text-nowrap" style="min-width: 55px;">{{ number(value, 1) }} %</span>
+    </div>
+{% endmacro %}
+
+{# Título, filtro de empresa y periodo, y texto de ayuda #}
+{% macro header(fsc, title, help = '') %}
+    {% import "Macro/Forms.html.twig" as forms %}
+    <div class="d-flex flex-wrap align-items-end gap-3 mt-3 mb-2">
+        <h1 class="h3 mb-0 me-auto">
+            <i class="{{ fsc.getPageData().icon }}" aria-hidden="true"></i>
+            {{ title }}
+        </h1>
+        <form action="{{ fsc.url() }}" method="get" id="reportForm" class="d-flex flex-wrap align-items-end gap-2 mb-0">
+            <input type="hidden" name="tab" value="{{ fsc.activeTab }}">
+            <div class="btn-group" role="group" aria-label="{{ trans('period') }}">
+                <button type="button" class="btn btn-outline-secondary" data-from="{{ 'now' | date('Y-m-01') }}"
+                        data-to="{{ 'now' | date('Y-m-d') }}">{{ trans('this-month') }}</button>
+                <button type="button" class="btn btn-outline-secondary" data-from="{{ 'now' | date('Y-01-01') }}"
+                        data-to="{{ 'now' | date('Y-m-d') }}">{{ trans('this-year') }}</button>
+                <button type="button" class="btn btn-outline-secondary" data-from="{{ 'now' | date('Y') - 1 }}-01-01"
+                        data-to="{{ 'now' | date('Y') - 1 }}-12-31">{{ trans('last-year') }}</button>
+            </div>
+            <div>
+                <label class="small mb-1" for="datefrom">{{ trans('from-date') }}</label>
+                <input type="date" class="form-control" id="datefrom" name="datefrom" value="{{ fsc.datefrom }}" required>
+            </div>
+            <div>
+                <label class="small mb-1" for="dateto">{{ trans('until-date') }}</label>
+                <input type="date" class="form-control" id="dateto" name="dateto" value="{{ fsc.dateto }}" required>
+            </div>
+            {% if fsc.companies | length > 1 %}
+                <div>
+                    {{ forms.simpleSelect('selectEmpresa', 'idempresa', fsc.idempresa, fsc.companies, null, 'fa-solid fa-building') }}
+                </div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-filter me-1" aria-hidden="true"></i>
+                {{ trans('filter') }}
+            </button>
+        </form>
+    </div>
+    {% if help %}
+        <p class="text-muted small mb-3">{{ help }}</p>
+    {% endif %}
+{% endmacro %}
+
+{# Pestañas. tabs: [clave => {title, icon}] con el título ya traducido #}
+{% macro tabs(tabs, active) %}
+    <ul class="nav nav-underline mb-3" id="reportTabs" role="tablist">
+        {% for key, tab in tabs %}
+            <li class="nav-item" role="presentation">
+                <button class="nav-link {{ active == key ? 'active' }}" data-bs-toggle="pill" data-tab="{{ key }}"
+                        data-bs-target="#tab-{{ key }}" type="button" role="tab">
+                    <i class="{{ tab.icon }} me-1" aria-hidden="true"></i>
+                    {{ tab.title }}
+                </button>
+            </li>
+        {% endfor %}
+    </ul>
+{% endmacro %}
+
+{# Tabla con el resultado de PeriodReportTrait::buildRanking().
+   options: title, name (cabecera del nombre), count (cabecera de los documentos), url (ficha, sin el código),
+   empty (texto sin datos), unassigned (texto de los documentos sin asignar) y neutral (variación sin colores) #}
+{% macro ranking(ranking, options) %}
+    {% set total = ranking.total %}
+    {% set neutral = options.neutral ?? false %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body pb-0">
+            <h2 class="h6 text-primary mb-3">
+                <i class="fa-solid fa-ranking-star me-1" aria-hidden="true"></i>
+                {{ options.title }}
+            </h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th class="text-end">#</th>
+                    <th>{{ options.name }}</th>
+                    <th class="text-end">{{ trans('net') }}</th>
+                    <th style="min-width: 180px; width: 25%;">{{ trans('share-of-total') }}</th>
+                    <th class="text-end">{{ options.count }}</th>
+                    <th class="text-end">{{ trans('average-per-document') }}</th>
+                    <th class="text-end">{{ trans('same-dates-last-year') }}</th>
+                    <th class="text-end">{{ trans('variation') }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for item in ranking.items %}
+                    <tr>
+                        <td class="text-end text-muted">{{ loop.index }}</td>
+                        <td><a href="{{ options.url }}{{ item.code | url_encode }}">{{ item.name }}</a></td>
+                        <td class="text-end text-nowrap fw-bold">{{ money(item.net) }}</td>
+                        <td>{{ _self.share(item.share) }}</td>
+                        <td class="text-end">{{ number(item.count, 0) }}</td>
+                        <td class="text-end text-nowrap">{{ money(item.average) }}</td>
+                        <td class="text-end text-nowrap">{{ money(item.previous) }}</td>
+                        <td class="text-end">{{ _self.variation(item.variation, neutral) }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">{{ options.empty }}</td>
+                    </tr>
+                {% endfor %}
+                {% if ranking.rest %}
+                    <tr class="text-muted">
+                        <td></td>
+                        <td>{{ trans('others') }} ({{ number(ranking.rest.items, 0) }})</td>
+                        <td class="text-end text-nowrap">{{ money(ranking.rest.net) }}</td>
+                        <td>{{ _self.share(ranking.rest.share, 'secondary') }}</td>
+                        <td class="text-end">{{ number(ranking.rest.count, 0) }}</td>
+                        <td class="text-end text-nowrap">{{ money(ranking.rest.average) }}</td>
+                        <td class="text-end text-nowrap">{{ money(ranking.rest.previous) }}</td>
+                        <td class="text-end">{{ _self.variation(ranking.rest.variation, neutral) }}</td>
+                    </tr>
+                {% endif %}
+                </tbody>
+                <tfoot>
+                {% if ranking.items %}
+                    <tr class="fw-bold">
+                        <td></td>
+                        <td>{{ trans('total') }}</td>
+                        <td class="text-end text-nowrap">{{ money(total.net) }}</td>
+                        <td></td>
+                        <td class="text-end">{{ number(total.count, 0) }}</td>
+                        <td class="text-end text-nowrap">{{ money(total.average) }}</td>
+                        <td class="text-end text-nowrap">{{ money(total.previous) }}</td>
+                        <td class="text-end">{{ _self.variation(total.variation, neutral) }}</td>
+                    </tr>
+                {% endif %}
+                {% if ranking.unassigned.count > 0 and options.unassigned is defined %}
+                    <tr class="text-muted">
+                        <td></td>
+                        <td>{{ options.unassigned }}</td>
+                        <td class="text-end text-nowrap">{{ money(ranking.unassigned.net) }}</td>
+                        <td></td>
+                        <td class="text-end">{{ number(ranking.unassigned.count, 0) }}</td>
+                        <td colspan="3"></td>
+                    </tr>
+                {% endif %}
+                </tfoot>
+            </table>
+        </div>
+    </div>
+{% endmacro %}
+
+{# JavaScript del filtro y de las pestañas #}
+{% macro script() %}
+    <script>
+        $(document).ready(function () {
+            const form = $('#reportForm');
+
+            $('#selectEmpresa').on('change', function () {
+                form.submit();
+            });
+
+            // periodos rápidos
+            form.find('[data-from]').each(function () {
+                const from = $(this).data('from');
+                const to = $(this).data('to');
+                $(this).toggleClass('active', from === $('#datefrom').val() && to === $('#dateto').val());
+                $(this).on('click', function () {
+                    $('#datefrom').val(from);
+                    $('#dateto').val(to);
+                    form.submit();
+                });
+            });
+
+            // conservamos la pestaña al filtrar
+            $('#reportTabs [data-tab]').on('shown.bs.tab', function () {
+                form.find('[name="tab"]').val($(this).data('tab'));
+            });
+        });
+    </script>
+{% endmacro %}
