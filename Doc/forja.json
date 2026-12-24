@@ -220,20 +220,28 @@
             "idpublication": 2661,
             "assets": {
                 "Assets/informe-de-clientes/01-menu-clientes.png": {
-                    "url": "/MyFiles/2026/12/9174_forja_exe4wd2pjl_01_menu_clientes.png?myft=42c8cdaf10543d77a6bc13953586b94e0db4747236522f9f1c4ae08dda0e3e7b",
-                    "sha256": "dcd74898520bf682951e4249c620c7c56b8bf60ae1cc5eb2213e349ca565934e"
+                    "url": "/MyFiles/2026/12/10193_forja_egfhyaptul_01_menu_clientes.png?myft=9e08368ed60557aa1dfc33cc29e27bbaa8b5402d61eb8245f3715f18702e8d20",
+                    "sha256": "eb654a39886cd609fdde86c6648576b863cf44db3eabe8e873815c0125d5d0ae"
                 },
-                "Assets/informe-de-clientes/02-informe-clientes.png": {
-                    "url": "/MyFiles/2026/12/9175_forja_0h0aygkqb1_02_informe_clientes.png?myft=6730501d2009770ec449de070c6e7e776ad63b68c1a50d1237140539d7b9b8e7",
-                    "sha256": "73b460426fedcb4b2fd313d1b86c60fc6cfcd55c287880bee8e23fc3623c281b"
+                "Assets/informe-de-clientes/02-filtros.png": {
+                    "url": "/MyFiles/2026/12/10194_forja_riibzssfdz_02_filtros.png?myft=1c7bc46293f870878095d37bf5c37b7ba76e01d1b71d59244809ab32e658af68",
+                    "sha256": "8498b6353893fbfed416dec05b0f0b67a5d423baa7da7d46639a12ddb47c1010"
                 },
-                "Assets/informe-de-clientes/03-distribucion-geografica.png": {
-                    "url": "/MyFiles/2026/12/9176_forja_0tprkxdw3a_03_distribucion_geografica.png?myft=4a9a9505d10ee6ac398c49f3155ed25a84ed7c8d5c72a88568239ab0ec9ee649",
-                    "sha256": "7d9802554c66b0217cf4171ee8ea97982c40e00ad1e15688789e201b14fc19fe"
+                "Assets/informe-de-clientes/03-ventas.png": {
+                    "url": "/MyFiles/2026/12/10195_forja_nkecvrelcw_03_ventas.png?myft=edc685a4bc2a32b36a499a03192506dd1ae6e9c0e44682a8d852da1b49b43e08",
+                    "sha256": "e15043d0f4d3da55bbc869bd3a554bbc66058f65f5e723559d757b62acba49b2"
                 },
                 "Assets/informe-de-clientes/04-deudores.png": {
-                    "url": "/MyFiles/2026/12/9177_forja_ztczeb0grk_04_deudores.png?myft=706ac7a748915e4c3e76f5292c29787adad8159e396f310b3c9c628dc1eca41c",
-                    "sha256": "f2b71f554ff6bb777975314ee0fbb38843ebdcfb47a6a6666745e34f1ee61e8f"
+                    "url": "/MyFiles/2026/12/10196_forja_c5cea8aovp_04_deudores.png?myft=9658c3cb012a2c7972d7913450c04af6a09dac26445240424daebe769cdac186",
+                    "sha256": "e6b37ad6bb99094e2627124f45ddcf94de5932e065c056a6e8b3d87a0cec1879"
+                },
+                "Assets/informe-de-clientes/05-distribucion.png": {
+                    "url": "/MyFiles/2026/12/10197_forja_1qhuyo2ozl_05_distribucion.png?myft=0fe6f96a21d60546d5d41c1c2e60b13ec71688a6becccc91a459fee45a7d2c4f",
+                    "sha256": "32ea21458fbf0bd50d7dec087fbe408850b027e754eb4ced7df7fa5a21293ecb"
+                },
+                "Assets/informe-de-clientes/06-cartera.png": {
+                    "url": "/MyFiles/2026/12/10198_forja_x51rvpxen6_06_cartera.png?myft=1ebf32561ada2072abfe7d8a447146ae54e02d1e5f3eec9a05cf4f1c3e3e6c73",
+                    "sha256": "720a79ce5b127c06b7ec7c0a8e31d0acaed9836a092c71fcbec137e0daf395c6"
                 }
             }
         },
@@ -247,16 +255,24 @@
             "idpublication": 2722,
             "assets": {
                 "Assets/informe-de-contactos/01-menu-contactos.png": {
-                    "url": "/MyFiles/2026/12/9178_forja_5xsqzh7kna_01_menu_contactos.png?myft=e72b7f7baf6f29c33cac9e5fe218e9f0d8e52d4926b5f8e33886087a50832407",
-                    "sha256": "11d530193855c79b5fed1e846dc3e1d4f133d0817d15fdb82d4003e94cdd3681"
+                    "url": "/MyFiles/2026/12/10205_forja_2cfzqeii9d_01_menu_contactos.png?myft=2694c9821d76c56cdc1fc197c531d35de08750426470a7c869aacd06252cf013",
+                    "sha256": "20bc37aee31385d311b18d192c2ff251335e2eba56c43a99c124f0e368be230f"
                 },
-                "Assets/informe-de-contactos/02-indicadores.png": {
-                    "url": "/MyFiles/2026/12/9179_forja_tgd4sqmxgn_02_indicadores.png?myft=d5211a43ce320228086e6f7fed6c58ace21c98bf2ea260a208760b5ae644b3f3",
-                    "sha256": "4264e03b6ca828d7d6833401623866a06765a69391020e869c4557e3a537edc4"
+                "Assets/informe-de-contactos/02-filtros.png": {
+                    "url": "/MyFiles/2026/12/10206_forja_hf24tculse_02_filtros.png?myft=8b9fa5ce2225043ce53d9e611c958c8e007060cd16c541d0a7bf16c96ab03a6e",
+                    "sha256": "f55c4be5ffe9f26e7ed4910b4fdf2bbbe8d22221fc02cd5ddb26915276cb06f2"
                 },
-                "Assets/informe-de-contactos/03-geografia.png": {
-                    "url": "/MyFiles/2026/12/9180_forja_vwwtymkd0n_03_geografia.png?myft=05ff3922478a65edcd8798d28ed74fea2c3d9556deff192f2b1950dc1aa43eab",
-                    "sha256": "86c07bacf653344089bbe3d3c2c79be2c79c2a45e2f90782da2fc8b1196abdc4"
+                "Assets/informe-de-contactos/03-nuevos-contactos.png": {
+                    "url": "/MyFiles/2026/12/10207_forja_6qhddzrqye_03_nuevos_contactos.png?myft=e7084cc7b7bea3c83c1460d78c1ae5daaff579a4e7a13d55927703e403430576",
+                    "sha256": "576c215bc730d17b5831d6dab97841912375afff2c4614b67ebb04402b980db7"
+                },
+                "Assets/informe-de-contactos/04-base-de-contactos.png": {
+                    "url": "/MyFiles/2026/12/10208_forja_rlmm9dskxq_04_base_de_contactos.png?myft=8124ef0a192524e92f3888620a9ffbdd3aea369e89de32109a813d2edfdfb545",
+                    "sha256": "103475be643bb1d82e9777eda26b995592b58a82f01572de94e563a187663702"
+                },
+                "Assets/informe-de-contactos/05-distribucion.png": {
+                    "url": "/MyFiles/2026/12/10209_forja_3i2uuk0jof_05_distribucion.png?myft=6d36d35943f44dedb42fdecc5520bdfb526a33c97a09bb82fc08bcf7c19f2948",
+                    "sha256": "c3bc3de5a96aeb31041ee815410118ac8ebfe1817996ed63df0fc3c04a052172"
                 }
             }
         },
@@ -422,7 +438,33 @@
             "keywords": "proveedores,informe,acreedores,activos,nuevos,provincia,deuda",
             "controllers": "ReportSuppliers",
             "visibility": true,
-            "idpublication": 5263
+            "idpublication": 5263,
+            "assets": {
+                "Assets/informe-de-proveedores/01-menu-proveedores.png": {
+                    "url": "/MyFiles/2026/12/10199_forja_nkxiasp8vd_01_menu_proveedores.png?myft=3f85dcd2a543595a04cd196ce4bef960bcfde0d7b843dc2accf6f92e7a933d2a",
+                    "sha256": "8ecac9945b89e4cf420e7a221d601a5d7d09487a5c110b636f45929c491b89a3"
+                },
+                "Assets/informe-de-proveedores/02-filtros.png": {
+                    "url": "/MyFiles/2026/12/10200_forja_mrxstnotdu_02_filtros.png?myft=e6055d4c2d5dd6a1852a9cd9b8d72a3dea5e046b934d007781eb55ba5e725f3a",
+                    "sha256": "8a2dbaa8ffd80cd2f04285e2dfad18738457aab7d940f3983ceb070b850cf146"
+                },
+                "Assets/informe-de-proveedores/03-compras.png": {
+                    "url": "/MyFiles/2026/12/10201_forja_jzxxhszp1o_03_compras.png?myft=731f3a2b6b78d8ba06351ab51c730a91f58dfee7c3c460cf198a900addd49fea",
+                    "sha256": "8fb25fe4372589a1bbe7c410fea51b525b0ee28f4156b2c21dbeec8718d3cd9a"
+                },
+                "Assets/informe-de-proveedores/04-acreedores.png": {
+                    "url": "/MyFiles/2026/12/10202_forja_1uskgeot6n_04_acreedores.png?myft=8b3e836d4e73297705ebbfdd9fe648289e4c7a06699f293c40e18996b388543e",
+                    "sha256": "5a0606ac39d557b51f0a2b367793efde72c9b937ebab55c2466837054bd25292"
+                },
+                "Assets/informe-de-proveedores/05-distribucion.png": {
+                    "url": "/MyFiles/2026/12/10203_forja_gmrkew7v9u_05_distribucion.png?myft=f548b820777ef0938820eb21caa4925ab02de29f2ed4f9eccf155cd2bba31244",
+                    "sha256": "59b64b1eafe7b2a8819bc81bd9f28fd5a4cfbc08a4281cd6063ea0c73db65b29"
+                },
+                "Assets/informe-de-proveedores/06-cartera.png": {
+                    "url": "/MyFiles/2026/12/10204_forja_vq8i6kuwyn_06_cartera.png?myft=eb8e6fc6424cd05958f37cbe26849e53e897a6403d9258c962f01ee89706b92b",
+                    "sha256": "5b57302b0738201a919ca21bbd437808b350fcc2d2a4beb7c75aeda71ba62f88"
+                }
+            }
         },
         "informe-de-agentes.md": {
             "title": "Cómo consultar el informe de agentes",
@@ -431,7 +473,21 @@
             "keywords": "agentes,informe,ventas,comisiones,liquidaciones",
             "controllers": "ReportAgents",
             "visibility": true,
-            "idpublication": 5264
+            "idpublication": 5264,
+            "assets": {
+                "Assets/informe-de-agentes/01-menu-agentes.png": {
+                    "url": "/MyFiles/2026/12/10190_forja_sbfobknpxq_01_menu_agentes.png?myft=4fb4d504ad049a7095e777ad6787f6915627d1f8239cebb11ce16de140fd1f52",
+                    "sha256": "93f5ff3657891644efe001f5f51781f7889999cbf9cf2f3119f6922f78e327d7"
+                },
+                "Assets/informe-de-agentes/02-filtros.png": {
+                    "url": "/MyFiles/2026/12/10191_forja_njstfxay4r_02_filtros.png?myft=84606dc555cd5d634cb77da8dc770d0b627ec618586a7518064e7559c2d59e20",
+                    "sha256": "66e8f725d3e0b15f53b47b2b66d58c66f58e37cef4e0613990838cad59385ead"
+                },
+                "Assets/informe-de-agentes/03-facturas.png": {
+                    "url": "/MyFiles/2026/12/10192_forja_5qv2untncj_03_facturas.png?myft=7299096d7033f6cad26cbf9fd759267123a38bee0c2ab2f0ea0a305125c9e03f",
+                    "sha256": "5729873cbb46c17a972ddb6cbacc281501e8745c7c831286ed29c3f89cc05a5b"
+                }
+            }
         },
         "informe-en-las-fichas.md": {
             "title": "Cómo ver los informes de un cliente, proveedor, agente o usuario",
