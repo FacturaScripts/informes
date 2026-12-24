@@ -24,6 +24,8 @@ Fallos, trampas y deuda detectados leyendo el historial y el código. Cada punto
 | 16 | Baja | `Lib/ReportChart/Chart.php:28` | El docblock de la clase abstracta dice «Description of AreaChart» |
 | 17 | Baja | `Lib/ReportChart/Chart.php:122-260` | Los métodos MySQL y PostgreSQL duplican casi 70 líneas cada uno: un cambio se olvida con facilidad en una de las dos ramas |
 | 18 | Baja | `Lib/Informes/ResultReport.php:76-80` | Si `codejercicio` no existe, `Ejercicio::load()` falla y `fechafin` es nulo: el año calculado es 1970 y el informe sale vacío sin aviso |
+| 19 | Media (por verificar) | `Controller/ReportTreasury.php:195` (`cuadroImpuestos`) | El total del modelo 200 sale en positivo cuando hay que pagar, porque `sociedades_ant` no se cambia de signo, y suma en la situación a corto plazo. El resto de impuestos (111, 115, 303 y 202) van en negativo desde `77d8b10`. Deducido del código |
+| 20 | Baja | `View/ReportContacts.html.twig:21`, `View/Macro/PeriodReport.html.twig:213` | Las cabeceras `sticky-top` de las tablas tienen un `z-index` (1020) mayor que el de los desplegables (1000): tapan parte del menú abierto. Confirmado en el informe de contactos con CRM, donde oculta una opción del menú **Informes** |
 
 ## Errores que se repiten en el historial
 

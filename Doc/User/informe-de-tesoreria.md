@@ -21,7 +21,7 @@ La página se divide en seis bloques:
 
 ![Los seis bloques del informe de tesorería](../Assets/informe-de-tesoreria/02-bloques.png)
 
-Los importes negativos salen en rojo. Las ventas son el neto de las facturas de venta del ejercicio y los gastos, el saldo de las subcuentas que empiezan por 6.
+Los importes negativos salen en rojo. En el bloque **Impuestos**, lo que tienes que ingresar por los modelos 111, 115, 303 y 202 aparece en negativo y resta en **Resultados situación tesorería a corto plazo**. Las ventas son el neto de las facturas de venta del ejercicio y los gastos, el saldo de las subcuentas que empiezan por 6.
 
 ## ⚠️ Cosas a tener en cuenta
 
