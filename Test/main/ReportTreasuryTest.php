@@ -58,6 +58,54 @@ final class ReportTreasuryTest extends TestCase
     }
 
     /**
+     * El impuesto de sociedades del ejercicio anterior es una deuda: debe aparecer en negativo y restar
+     * en la situación a corto plazo, una vez descontados los adelantos de la cuenta 4709.
+     */
+    public function testPreviousCorporateTaxReducesShortTermSituation(): void
+    {
+        $report = new class ('ReportTreasury') extends ReportTreasury {
+            public function calculateSituation(): array
+            {
+                $this->ejercicio = new Ejercicio();
+                $this->ejercicio_ant = new Ejercicio();
+                $this->ejercicio_ant->impsociedades = 25.0;
+                $this->desde = '2026-01-01';
+                $this->hasta = '2026-12-31';
+                $this->mod111Enabled = false;
+                $this->mod115Enabled = false;
+                $this->mod303Enabled = false;
+                $this->initializeDataArrays();
+
+                $this->cuadroImpuestos();
+                $this->cuadroResultadosSituacionCorto();
+                return [$this->da_impuestos, $this->da_resultado_situacion];
+            }
+
+            protected function getVentasTotales(): float
+            {
+                return 0.0;
+            }
+
+            protected function saldoCuenta(string $cuenta, string $desde, string $hasta): float
+            {
+                // saldo = debe - haber: beneficio de 1000 en la 129 y 100 adelantados en la 4709
+                return match ($cuenta) {
+                    '129%' => -1000.0,
+                    '4709%' => 100.0,
+                    default => 0.0,
+                };
+            }
+        };
+
+        [$taxes, $situation] = $report->calculateSituation();
+        $this->assertSame(1000.0, $taxes['total']);
+        $this->assertSame(-250.0, $taxes['sociedades_ant']);
+        $this->assertSame(100.0, $taxes['sociedades_adelantos']);
+        $this->assertSame(-150.0, $taxes['total-mod200']);
+        $this->assertSame(-150.0, $situation['total']);
+    }
+
+    /**
      * Las retenciones de los modelos 111 y 115 son deudas: deben aparecer en negativo y
      * restar en la situación a corto plazo, igual que el IVA a pagar del 303.
      */

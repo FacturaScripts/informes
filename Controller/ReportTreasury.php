@@ -145,7 +145,7 @@ class ReportTreasury extends Controller
             'resultado_negotros' => -1 * $this->saldoCuenta('121%', $this->desde, $this->hasta),
             'total' => 0,
             'sociedades_ant' => 0,
-            'sociedades_adelantos' => -1 * $this->saldoCuenta('4709%', $this->desde, $this->hasta),
+            'sociedades_adelantos' => $this->saldoCuenta('4709%', $this->desde, $this->hasta),
             'total-mod200' => 0,
         ];
 
@@ -189,10 +189,11 @@ class ReportTreasury extends Controller
             $this->da_impuestos["sociedades_ant"] = 0;
         } else {
             $sociedades = isset($this->ejercicio_ant->impsociedades) ? floatval($this->ejercicio_ant->impsociedades) : 0;
-            $this->da_impuestos["sociedades_ant"] = $this->da_impuestos["total"] * $sociedades / 100;
+            $this->da_impuestos["sociedades_ant"] = -1 * $this->da_impuestos["total"] * $sociedades / 100;
         }
 
-        $this->da_impuestos["total-mod200"] = $this->da_impuestos["sociedades_ant"] - $this->da_impuestos["sociedades_adelantos"];
+        // el impuesto va en negativo, por ser una deuda, y los adelantos la reducen (como en el 202)
+        $this->da_impuestos["total-mod200"] = $this->da_impuestos["sociedades_ant"] + $this->da_impuestos["sociedades_adelantos"];
     }
 
     protected function cuadroReservas(): void
