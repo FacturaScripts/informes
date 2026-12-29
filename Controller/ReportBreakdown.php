@@ -59,10 +59,10 @@ class ReportBreakdown extends Controller
     public $coddivisa;
 
     /** @var string */
-    public $codpais;
+    public $codpago;
 
     /** @var string */
-    public $codpago;
+    public $codpais;
 
     /** @var string */
     public $codserie;
@@ -117,6 +117,9 @@ class ReportBreakdown extends Controller
 
     /** @var array */
     private $urlProductCache = [];
+
+    /** @var array Enlaces de proveedores ya calculados. */
+    private $urlSupplierCache = [];
 
     public function getAddress(?Contacto $contacto): string
     {
@@ -209,6 +212,31 @@ class ReportBreakdown extends Controller
         }
 
         return $this->urlProductCache[$referencia] = $referencia;
+    }
+
+    /**
+     * Devuelve el enlace a la ficha del proveedor, o solo el texto si no existe.
+     *
+     * @param string $supplierName texto con el formato «código | nombre».
+     *
+     * @return string
+     */
+    public function getUrlSupplier(string $supplierName): string
+    {
+        // memoizamos por nombre para evitar recargar el mismo proveedor en cada fila
+        if (array_key_exists($supplierName, $this->urlSupplierCache)) {
+            return $this->urlSupplierCache[$supplierName];
+        }
+
+        $supplier = new Proveedor();
+        $supplierNameArr = explode(' | ', $supplierName);
+        if (!empty($supplierNameArr[0]) && $supplier->load($supplierNameArr[0])) {
+            $html = '<a href="' . $supplier->url() . '" target="_blank">' . $supplierName . '</a>';
+        } else {
+            $html = $supplierName;
+        }
+
+        return $this->urlSupplierCache[$supplierName] = $html;
     }
 
     public function run(): void
@@ -576,7 +604,7 @@ class ReportBreakdown extends Controller
         $monthHeaders = array_values($monthHeaderMap);
         $monthOptions = $this->buildMonthOptions($monthHeaderMap);
 
-        $customerHeader = Tools::trans('customer');
+        $customerHeader = Tools::trans($this->generar === 'informe_compras' ? 'supplier' : 'customer');
         $productHeader = Tools::trans('product');
         $yearHeader = Tools::trans('year');
 
@@ -649,65 +677,6 @@ class ReportBreakdown extends Controller
         return $agrupados;
     }
 
-    protected function getEmptyMonths(): array
-    {
-        return [
-            'january' => 0, // enero
-            'february' => 0, // febrero
-            'march' => 0,
-            'april' => 0,
-            'may' => 0,
-            'june' => 0,
-            'july' => 0,
-            'august' => 0,
-            'september' => 0,
-            'october' => 0,
-            'november' => 0,
-            'december' => 0, // diciembre
-            'total' => 0 // total anual
-        ];
-    }
-
-    protected function getMonthKey($mes): string
-    {
-        $names = [
-            1 => 'january',
-            2 => 'february',
-            3 => 'march',
-            4 => 'april',
-            5 => 'may',
-            6 => 'june',
-            7 => 'july',
-            8 => 'august',
-            9 => 'september',
-            10 => 'october',
-            11 => 'november',
-            12 => 'december'
-        ];
-
-        return $names[(int)$mes] ?? '';
-    }
-
-    protected function getNetoFromDocuments(array $documents, array $keys): array
-    {
-        if (empty($documents)) {
-            return [];
-        }
-
-        // agrupamos el neto reutilizando las filas ya obtenidas para la pestaña de documentos
-        $agrupados = $this->getDatosAgrupados($documents, $keys, 'neto');
-
-        // los documentos vienen ordenados por fecha, así que reordenamos para mantener
-        // el comportamiento previo: cliente/proveedor ascendente y año descendente (más reciente primero)
-        ksort($agrupados);
-        foreach ($agrupados as &$years) {
-            krsort($years);
-        }
-        unset($years);
-
-        return $agrupados;
-    }
-
     protected function getDatosAgrupadosRef(array $data, array $keys): array
     {
         if (empty($keys)) {
@@ -746,6 +715,25 @@ class ReportBreakdown extends Controller
         }
 
         return $agrupados;
+    }
+
+    protected function getEmptyMonths(): array
+    {
+        return [
+            'january' => 0, // enero
+            'february' => 0, // febrero
+            'march' => 0,
+            'april' => 0,
+            'may' => 0,
+            'june' => 0,
+            'july' => 0,
+            'august' => 0,
+            'september' => 0,
+            'october' => 0,
+            'november' => 0,
+            'december' => 0, // diciembre
+            'total' => 0 // total anual
+        ];
     }
 
     protected function getFamilyVariantsSql(): string
@@ -995,6 +983,46 @@ class ReportBreakdown extends Controller
         ];
     }
 
+    protected function getMonthKey($mes): string
+    {
+        $names = [
+            1 => 'january',
+            2 => 'february',
+            3 => 'march',
+            4 => 'april',
+            5 => 'may',
+            6 => 'june',
+            7 => 'july',
+            8 => 'august',
+            9 => 'september',
+            10 => 'october',
+            11 => 'november',
+            12 => 'december'
+        ];
+
+        return $names[(int)$mes] ?? '';
+    }
+
+    protected function getNetoFromDocuments(array $documents, array $keys): array
+    {
+        if (empty($documents)) {
+            return [];
+        }
+
+        // agrupamos el neto reutilizando las filas ya obtenidas para la pestaña de documentos
+        $agrupados = $this->getDatosAgrupados($documents, $keys, 'neto');
+
+        // los documentos vienen ordenados por fecha, así que reordenamos para mantener
+        // el comportamiento previo: cliente/proveedor ascendente y año descendente (más reciente primero)
+        ksort($agrupados);
+        foreach ($agrupados as &$years) {
+            krsort($years);
+        }
+        unset($years);
+
+        return $agrupados;
+    }
+
     protected function getPaymentMethods(): void
     {
         $html = '<option value="">------</option>';
@@ -1104,5 +1132,4 @@ class ReportBreakdown extends Controller
 
         $this->purchase_minimo = (float)$this->request()->input('purchase-minimo', false);
     }
-
 }
