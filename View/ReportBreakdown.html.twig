@@ -302,7 +302,7 @@
             <table class="table table-bordered">
                 <thead>
                 <tr>
-                    <th>{{ trans('customer') }}</th>
+                    <th>{{ trans(fsc.getSubject().title()) }}</th>
                     <th>{{ trans('product') }}</th>
                     <th>{{ trans('year') }}</th>
                     <th class="text-end">{{ trans('january') }}</th>
@@ -327,8 +327,8 @@
                     {% for product, years in products %}
                         {% for year, months in years %}
                             <tr class="{{ customer != previousCustomer ? 'table-light' : '' }}">
-                                {# Mostrar cliente solo si es diferente al anterior #}
-                                <td>{{ (customer != previousCustomer ? fsc.getUrlCustomer(customer) : '')|raw }}</td>
+                                {# Mostrar cliente o proveedor solo si es diferente al anterior #}
+                                <td>{{ (customer != previousCustomer ? fsc.getSubject().link(customer) : '')|raw }}</td>
                                 {# Mostrar producto solo si el cliente o producto son diferentes al anterior #}
                                 <td>{{ ((customer != previousCustomer or product != previousProduct) ? fsc.getUrlProduct(product) : '')|raw }}</td>
                                 <td>{{ year }}</td>
@@ -357,7 +357,7 @@
             <table class="table table-striped table-bordered">
                 <thead>
                 <tr>
-                    <th>{{ trans('customer') }}</th>
+                    <th>{{ trans(fsc.getSubject().title()) }}</th>
                     <th>{{ trans('year') }}</th>
                     <th class="text-end">{{ trans('january') }}</th>
                     <th class="text-end">{{ trans('february') }}</th>
@@ -379,8 +379,8 @@
                 {% for customer, years in fsc.data.net %}
                     {% for year, months in years %}
                         <tr>
-                            {# Mostrar cliente solo si es diferente al anterior #}
-                            <td>{{ (customer != previousCustomer ? fsc.getUrlCustomer(customer) : '')|raw }}</td>
+                            {# Mostrar cliente o proveedor solo si es diferente al anterior #}
+                            <td>{{ (customer != previousCustomer ? fsc.getSubject().link(customer) : '')|raw }}</td>
                             <td>{{ year }}</td>
                             {% for month, value in months %}
                                 <td class="text-end text-nowrap">{{ money(value, fsc.coddivisa) }}</td>
@@ -406,7 +406,7 @@
                 <thead>
                 <tr>
                     <th>{{ trans('code') }}</th>
-                    <th>{{ trans('customer') }}</th>
+                    <th>{{ trans(fsc.getSubject().title()) }}</th>
                     <th class="text-end text-nowrap">{{ trans('date') }}</th>
                     <th class="text-end text-nowrap">{{ trans('total') }}</th>
                 </tr>
@@ -415,7 +415,7 @@
                 {% for document in fsc.data[fsc.type] %}
                     <tr>
                         <td>{{ fsc.getUrlDocument(document.codigo)|raw }}</td>
-                        <td>{{ document.nombrecliente }}</td>
+                        <td>{{ fsc.getSubject().documentName(document) }}</td>
                         <td class="text-end text-nowrap">{{ document.fecha|date('d-m-Y') }}</td>
                         <td class="text-end text-nowrap">{{ money(document.total, fsc.coddivisa) }}</td>
                     </tr>

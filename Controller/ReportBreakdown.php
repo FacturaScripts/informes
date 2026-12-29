@@ -24,6 +24,7 @@ use FacturaScripts\Core\Template\Controller;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Core\Where;
 use FacturaScripts\Dinamic\Lib\ExportManager;
+use FacturaScripts\Dinamic\Lib\Informes\BreakdownSubject;
 use FacturaScripts\Dinamic\Model\AlbaranCliente;
 use FacturaScripts\Dinamic\Model\AlbaranProveedor;
 use FacturaScripts\Dinamic\Model\Almacen;
@@ -59,10 +60,10 @@ class ReportBreakdown extends Controller
     public $coddivisa;
 
     /** @var string */
-    public $codpais;
+    public $codpago;
 
     /** @var string */
-    public $codpago;
+    public $codpais;
 
     /** @var string */
     public $codserie;
@@ -109,7 +110,10 @@ class ReportBreakdown extends Controller
     /** @var Variante */
     public $variant;
 
-    /** @var array */
+    /** @var BreakdownSubject|null Cliente o proveedor del desglose generado. */
+    private $subject;
+
+    /** @var array Enlaces de clientes ya calculados. */
     private $urlCustomerCache = [];
 
     /** @var array */
@@ -147,6 +151,28 @@ class ReportBreakdown extends Controller
         return $values;
     }
 
+    /**
+     * Devuelve el sujeto del desglose generado: clientes en ventas, proveedores en compras.
+     *
+     * @return BreakdownSubject
+     */
+    public function getSubject(): BreakdownSubject
+    {
+        if (null === $this->subject) {
+            $this->subject = new BreakdownSubject($this->generar === 'informe_compras');
+        }
+
+        return $this->subject;
+    }
+
+    /**
+     * Devuelve el enlace a la ficha del cliente, o solo el texto si no existe.
+     * El informe ya no lo usa: se mantiene por si lo llama otro plugin o una plantilla personalizada.
+     *
+     * @param string $customerName texto con el formato «código | nombre».
+     *
+     * @return string
+     */
     public function getUrlCustomer(string $customerName): string
     {
         // memoizamos por nombre para evitar recargar el mismo cliente en cada fila
@@ -354,7 +380,7 @@ class ReportBreakdown extends Controller
         $rows = [];
         $documents = $this->data[$this->type] ?? [];
         foreach ($documents as $document) {
-            $customerName = $document['nombrecliente'] ?? $document['nombre'] ?? '';
+            $customerName = $this->getSubject()->documentName($document);
             $dateValue = empty($document['fecha']) ? '' : Tools::date($document['fecha']);
             $rows[] = [
                 $codeHeader => $document['codigo'] ?? '',
@@ -576,7 +602,7 @@ class ReportBreakdown extends Controller
         $monthHeaders = array_values($monthHeaderMap);
         $monthOptions = $this->buildMonthOptions($monthHeaderMap);
 
-        $customerHeader = Tools::trans('customer');
+        $customerHeader = Tools::trans($this->getSubject()->title());
         $productHeader = Tools::trans('product');
         $yearHeader = Tools::trans('year');
 
@@ -649,65 +675,6 @@ class ReportBreakdown extends Controller
         return $agrupados;
     }
 
-    protected function getEmptyMonths(): array
-    {
-        return [
-            'january' => 0, // enero
-            'february' => 0, // febrero
-            'march' => 0,
-            'april' => 0,
-            'may' => 0,
-            'june' => 0,
-            'july' => 0,
-            'august' => 0,
-            'september' => 0,
-            'october' => 0,
-            'november' => 0,
-            'december' => 0, // diciembre
-            'total' => 0 // total anual
-        ];
-    }
-
-    protected function getMonthKey($mes): string
-    {
-        $names = [
-            1 => 'january',
-            2 => 'february',
-            3 => 'march',
-            4 => 'april',
-            5 => 'may',
-            6 => 'june',
-            7 => 'july',
-            8 => 'august',
-            9 => 'september',
-            10 => 'october',
-            11 => 'november',
-            12 => 'december'
-        ];
-
-        return $names[(int)$mes] ?? '';
-    }
-
-    protected function getNetoFromDocuments(array $documents, array $keys): array
-    {
-        if (empty($documents)) {
-            return [];
-        }
-
-        // agrupamos el neto reutilizando las filas ya obtenidas para la pestaña de documentos
-        $agrupados = $this->getDatosAgrupados($documents, $keys, 'neto');
-
-        // los documentos vienen ordenados por fecha, así que reordenamos para mantener
-        // el comportamiento previo: cliente/proveedor ascendente y año descendente (más reciente primero)
-        ksort($agrupados);
-        foreach ($agrupados as &$years) {
-            krsort($years);
-        }
-        unset($years);
-
-        return $agrupados;
-    }
-
     protected function getDatosAgrupadosRef(array $data, array $keys): array
     {
         if (empty($keys)) {
@@ -746,6 +713,25 @@ class ReportBreakdown extends Controller
         }
 
         return $agrupados;
+    }
+
+    protected function getEmptyMonths(): array
+    {
+        return [
+            'january' => 0, // enero
+            'february' => 0, // febrero
+            'march' => 0,
+            'april' => 0,
+            'may' => 0,
+            'june' => 0,
+            'july' => 0,
+            'august' => 0,
+            'september' => 0,
+            'october' => 0,
+            'november' => 0,
+            'december' => 0, // diciembre
+            'total' => 0 // total anual
+        ];
     }
 
     protected function getFamilyVariantsSql(): string
@@ -995,6 +981,46 @@ class ReportBreakdown extends Controller
         ];
     }
 
+    protected function getMonthKey($mes): string
+    {
+        $names = [
+            1 => 'january',
+            2 => 'february',
+            3 => 'march',
+            4 => 'april',
+            5 => 'may',
+            6 => 'june',
+            7 => 'july',
+            8 => 'august',
+            9 => 'september',
+            10 => 'october',
+            11 => 'november',
+            12 => 'december'
+        ];
+
+        return $names[(int)$mes] ?? '';
+    }
+
+    protected function getNetoFromDocuments(array $documents, array $keys): array
+    {
+        if (empty($documents)) {
+            return [];
+        }
+
+        // agrupamos el neto reutilizando las filas ya obtenidas para la pestaña de documentos
+        $agrupados = $this->getDatosAgrupados($documents, $keys, 'neto');
+
+        // los documentos vienen ordenados por fecha, así que reordenamos para mantener
+        // el comportamiento previo: cliente/proveedor ascendente y año descendente (más reciente primero)
+        ksort($agrupados);
+        foreach ($agrupados as &$years) {
+            krsort($years);
+        }
+        unset($years);
+
+        return $agrupados;
+    }
+
     protected function getPaymentMethods(): void
     {
         $html = '<option value="">------</option>';
@@ -1104,5 +1130,4 @@ class ReportBreakdown extends Controller
 
         $this->purchase_minimo = (float)$this->request()->input('purchase-minimo', false);
     }
-
 }
