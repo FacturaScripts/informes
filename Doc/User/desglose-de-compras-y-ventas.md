@@ -51,7 +51,7 @@ El resultado se agrupa por proveedor, producto y mes, con las mismas pestañas.
 
 ![Pestaña Unidades del desglose de compras](../Assets/desglose-de-compras-y-ventas/06-resultado-compras.png)
 
-⚠️ En las tablas de compras la primera columna se sigue titulando **Cliente**, aunque contiene el nombre del proveedor. Además, en la pestaña de documentos de compras la columna del nombre sale vacía en pantalla (en el Excel o el PDF sí se rellena).
+En compras la primera columna se titula **Proveedor** y, en **Unidades** y **Neto**, cada nombre es un enlace a la ficha del proveedor.
 
 ## 📤 Descargar en Excel o PDF
 
